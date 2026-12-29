@@ -273,24 +273,27 @@ fun MainAppContent(viewModel: AppViewModel) {
                 Scaffold(
                     floatingActionButtonPosition = FabPosition.End,
                     floatingActionButton = {
-                        Column(
-                            horizontalAlignment = Alignment.End,
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            // Quick SOS FAB
-                            SmallFloatingActionButton(
-                                onClick = { viewModel.openEmergencySosDialog() },
-                                containerColor = HealthEmergency,
-                                contentColor = Color.White,
-                                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
-                                modifier = Modifier.testTag("floating_emergency_sos_btn")
+                        // Hide floating SOS FAB on AI tab so it never covers the chat Send button
+                        if (activeTab != MainTab.ASSISTANT) {
+                            Column(
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Emergency,
-                                    contentDescription = "Emergency Contact SOS",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
+                                // Quick SOS FAB
+                                SmallFloatingActionButton(
+                                    onClick = { viewModel.openEmergencySosDialog() },
+                                    containerColor = HealthEmergency,
+                                    contentColor = Color.White,
+                                    elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
+                                    modifier = Modifier.testTag("floating_emergency_sos_btn")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Emergency,
+                                        contentDescription = "Emergency Contact SOS",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
                             }
                         }
                     },

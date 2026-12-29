@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ai.IntentType
 import com.example.ai.StructuredAIOutput
+import com.example.ai.TriageLevel
 import com.example.data.entity.ReminderItemType
 import com.example.data.model.AppLanguage
 import com.example.data.model.ChatMessage
@@ -141,7 +142,7 @@ fun AssistantScreen(
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
                                 Text(
-                                    text = "Personalized Health Ai",
+                                    text = "Personalized Health AI",
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -165,7 +166,7 @@ fun AssistantScreen(
                         FilterChip(
                             selected = assistantMode == AssistantMode.REMINDER_AGENT,
                             onClick = { viewModel.setAssistantMode(AssistantMode.REMINDER_AGENT) },
-                            label = { Text("⏰ Remainders", style = MaterialTheme.typography.labelSmall) },
+                            label = { Text("⏰ Reminders", style = MaterialTheme.typography.labelSmall) },
                             leadingIcon = {
                                 if (assistantMode == AssistantMode.REMINDER_AGENT) {
                                     Icon(imageVector = Icons.Default.Check, contentDescription = null, modifier = Modifier.size(14.dp))
@@ -363,12 +364,83 @@ fun AssistantScreen(
                                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                             ) {
                                 Column(modifier = Modifier.padding(14.dp)) {
+                                    if (msg.triageAssessment != null) {
+                                        val triage = msg.triageAssessment
+                                        val isCritical = triage.level == TriageLevel.CRITICAL_CALL_108 || triage.level == TriageLevel.URGENT_ER_NOW
+                                        val badgeColor = if (isCritical) HealthEmergency else HealthTeal
+                                        Surface(
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = badgeColor.copy(alpha = 0.14f),
+                                            border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.5f)),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(bottom = 8.dp)
+                                                .testTag("triage_urgency_card")
+                                        ) {
+                                            Column(
+                                                modifier = Modifier.padding(10.dp),
+                                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                Text(
+                                                    text = triage.title,
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = badgeColor
+                                                )
+                                                if (triage.matchedRedFlags.isNotEmpty()) {
+                                                    Text(
+                                                        text = triage.matchedRedFlags.joinToString(" • "),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = MaterialTheme.colorScheme.onSurface
+                                                    )
+                                                }
+                                                Text(
+                                                    text = "Recommended: ${triage.recommendedCare}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                    }
+
                                     Text(
                                         text = msg.text,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = if (isUser) Color.White else MaterialTheme.colorScheme.onSurface,
                                         lineHeight = 22.sp
                                     )
+
+                                    if (msg.triageAssessment?.shouldShowSosActions == true) {
+                                        val ctx = androidx.compose.ui.platform.LocalContext.current
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Button(
+                                                onClick = { viewModel.callAmbulance() },
+                                                colors = ButtonDefaults.buttonColors(containerColor = HealthEmergency),
+                                                shape = RoundedCornerShape(10.dp),
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                                modifier = Modifier.weight(1f).testTag("triage_call_108_btn")
+                                            ) {
+                                                Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
+                                                Spacer(modifier = Modifier.width(4.dp))
+                                                Text("Call 108", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                            OutlinedButton(
+                                                onClick = { viewModel.sendEmergencySosSms(ctx) },
+                                                shape = RoundedCornerShape(10.dp),
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                                modifier = Modifier.weight(1f).testTag("triage_sos_sms_btn")
+                                            ) {
+                                                Icon(Icons.Default.Sms, contentDescription = null, modifier = Modifier.size(16.dp), tint = HealthEmergency)
+                                                Spacer(modifier = Modifier.width(4.dp))
+                                                Text("SOS SMS", color = HealthEmergency, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                        }
+                                    }
 
                                     // Structured AI Confirmation Card
                                     if (msg.proposal != null && msg.proposal.needsConfirmation) {

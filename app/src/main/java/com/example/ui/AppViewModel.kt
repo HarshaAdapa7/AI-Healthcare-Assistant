@@ -631,6 +631,49 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     // --- On-Device AI Agent Chat & Confirmation Flow ---
 
+    // Live Medication Safety Shield (allergy conflicts, duplicate ingredients, interactions)
+    val medicationSafetyAlerts: StateFlow<List<MedicationSafetyAlert>> = combine(
+        medications,
+        consolidatedReport,
+        language
+    ) { meds, report, lang ->
+        MedicationSafetyEngine.analyzeActiveMedications(
+            medications = meds,
+            knownAllergies = report?.knownAllergies.orEmpty(),
+            language = lang
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
+
+    fun shareDoctorVisitBrief(context: Context) {
+        val adherence = com.example.reminder.AdherenceCalculator.calculate(allReminders.value)
+        val brief = DoctorVisitBriefGenerator.generate(
+            record = consolidatedReport.value,
+            medications = medications.value,
+            appointments = appointments.value,
+            checkups = checkups.value,
+            adherence = adherence,
+            safetyAlerts = medicationSafetyAlerts.value,
+            language = language.value
+        )
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "AarogyaSathi Clinical Visit Brief")
+            putExtra(Intent.EXTRA_TEXT, brief)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        val chooser = Intent.createChooser(sendIntent, "Share Doctor Visit Brief").apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        try {
+            context.startActivity(chooser)
+        } catch (_: Exception) {
+        }
+    }
+
     fun sendAiMessage(userText: String) {
         if (userText.isBlank()) return
         val userMsg = ChatMessage(sender = MessageSender.USER, text = userText)
@@ -638,12 +681,36 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _isAiThinking.value = true
 
         viewModelScope.launch {
+            val lang = language.value
+            val triage = EmergencyTriageEngine.assess(userText, lang)
             val medSummary = consolidatedReport.value?.aiMedicalAssistantContextSummary
+
+            // Immediate safety-first escalation for critical/urgent red flags
+            if (triage != null && triage.shouldShowSosActions) {
+                val nearestEmergency = hospitalRepository.hospitals.value
+                    .filter { it.hasEmergencyCare }
+                    .ifEmpty { hospitalRepository.hospitals.value }
+                    .minByOrNull { it.distanceMeters }
+                    ?.let { listOf(it) }
+                    .orEmpty()
+
+                val botMsg = ChatMessage(
+                    sender = MessageSender.ASSISTANT,
+                    text = triage.immediateActions.joinToString("\n• ", prefix = "• "),
+                    suggestedHospitals = nearestEmergency,
+                    isEmergencyPrompt = true,
+                    triageAssessment = triage
+                )
+                _chatMessages.value = _chatMessages.value + botMsg
+                _isAiThinking.value = false
+                return@launch
+            }
+
             if (_assistantMode.value == AssistantMode.REMINDER_AGENT) {
                 // Fully offline on-device structured agent processing with Medical Reports context
                 val output = localAiAgent.processUserMessage(
                     message = userText,
-                    language = language.value,
+                    language = lang,
                     medicalContext = medSummary
                 )
                 _isAiThinking.value = false
@@ -657,7 +724,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 val botMsg = ChatMessage(
                     sender = MessageSender.ASSISTANT,
                     text = output.conversationalResponse,
-                    proposal = if (output.needsConfirmation) output else null
+                    proposal = if (output.needsConfirmation) output else null,
+                    triageAssessment = triage
                 )
                 _chatMessages.value = _chatMessages.value + botMsg
             } else {
@@ -669,7 +737,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     nearbyHospitals = hospitals,
                     userLat = loc.latitude,
                     userLng = loc.longitude,
-                    language = language.value
+                    language = lang
                 )
 
                 val suggestedHospitals = hospitals.filter { h ->
@@ -681,7 +749,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 val botMsg = ChatMessage(
                     sender = MessageSender.ASSISTANT,
                     text = responseText,
-                    suggestedHospitals = suggestedHospitals
+                    suggestedHospitals = suggestedHospitals,
+                    triageAssessment = triage
                 )
                 _chatMessages.value = _chatMessages.value + botMsg
                 _isAiThinking.value = false

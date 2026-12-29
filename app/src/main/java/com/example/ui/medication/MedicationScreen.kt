@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ai.SafetySeverity
 import com.example.data.entity.MedicationEntity
 import com.example.data.model.AppLanguage
 import com.example.reminder.AdherenceCalculator
@@ -42,6 +43,7 @@ fun MedicationScreen(
     val medications by viewModel.medications.collectAsState()
     val allReminders by viewModel.allReminders.collectAsState()
     val userProfileName by viewModel.userProfileName.collectAsState()
+    val safetyAlerts by viewModel.medicationSafetyAlerts.collectAsState()
 
     val adherence = remember(allReminders) {
         AdherenceCalculator.calculate(allReminders)
@@ -174,6 +176,83 @@ fun MedicationScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 18.sp
                         )
+                    }
+                }
+            }
+
+            // Medication Safety Shield (allergy conflicts, duplicate ingredients, drug interactions)
+            if (safetyAlerts.isNotEmpty()) {
+                item {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("medication_safety_shield_card"),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (safetyAlerts.any { it.severity == SafetySeverity.CRITICAL || it.severity == SafetySeverity.HIGH })
+                                HealthEmergencyContainer.copy(alpha = 0.45f)
+                            else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+                        ),
+                        border = BorderStroke(
+                            1.5.dp,
+                            if (safetyAlerts.any { it.severity == SafetySeverity.CRITICAL || it.severity == SafetySeverity.HIGH })
+                                HealthEmergency else HealthBlue
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.Warning,
+                                    contentDescription = null,
+                                    tint = if (safetyAlerts.any { it.severity == SafetySeverity.CRITICAL || it.severity == SafetySeverity.HIGH })
+                                        HealthEmergency else HealthBlue,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = when (language) {
+                                        AppLanguage.TELUGU -> "మందుల భద్రతా హెచ్చరికలు (${safetyAlerts.size})"
+                                        AppLanguage.HINDI -> "दवाई सुरक्षा चेतावनियां (${safetyAlerts.size})"
+                                        AppLanguage.ENGLISH -> "Medication Safety Shield (${safetyAlerts.size})"
+                                    },
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            safetyAlerts.forEach { alert ->
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        Text(
+                                            text = "[${alert.severity.name}] ${alert.title}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (alert.severity == SafetySeverity.CRITICAL || alert.severity == SafetySeverity.HIGH)
+                                                HealthEmergency else HealthBlue
+                                        )
+                                        Text(
+                                            text = alert.summary,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = alert.recommendation,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

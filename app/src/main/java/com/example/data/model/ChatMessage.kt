@@ -1,6 +1,7 @@
 package com.example.data.model
 
 import com.example.ai.StructuredAIOutput
+import com.example.ai.TriageAssessment
 
 enum class MessageSender {
     USER,
@@ -15,6 +16,7 @@ data class ChatMessage(
     val timestamp: Long = System.currentTimeMillis(),
     val suggestedHospitals: List<Hospital> = emptyList(),
     val isEmergencyPrompt: Boolean = false,
-    val proposal: StructuredAIOutput? = null
+    val proposal: StructuredAIOutput? = null,
+    val triageAssessment: TriageAssessment? = null
 )
 

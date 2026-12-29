@@ -27,3 +27,12 @@
 - Updated `AppDatabase.kt` to replace deprecated `fallbackToDestructiveMigration()` with `fallbackToDestructiveMigrationOnDowngrade(dropAllTables = false)`.
 - Added `supabase/functions/gemini-proxy/index.ts` server-side JWT-authenticated proxy for Gemini API calls.
 - Verified: 17/17 unit + Robolectric tests passing, `:app:assembleDebug` succeeded, cold start verified live on `ArogyaSathi_API36` (PID `5886`, 0 crashes).
+
+## Iteration 3 — NEXRISE 2026 AI & Clinical Safety Suite (2026-12-28 to 2026-12-29)
+- Built `MedicationSafetyEngine.kt`: deterministic offline allergy cross-reactivity, duplicate active ingredient, drug-drug interaction, and absorption-timing conflict shield (EN/TE/HI) wired into `MedicationScreen.kt`.
+- Built `EmergencyTriageEngine.kt`: non-diagnostic WHO/ICMR-aligned red-flag urgency classifier (`CRITICAL_CALL_108`, `URGENT_ER_NOW`, `SEE_DOCTOR_24H`, `SELF_CARE_FIRST_AID`) with live **Triage Urgency Card** + 1-tap Call 108 & SOS SMS buttons in `AssistantScreen.kt`.
+- Built `DoctorVisitBriefGenerator.kt`: 1-tap shareable Clinical Visit Brief in `ReportsScreen.kt` (via Android Share Sheet).
+- Applied live Supabase migration `safety_and_caregiver_tables` (`public.caregiver_alerts`, `public.triage_events` with owner-only RLS; 8/8 tables protected, 0 security advisor lints).
+- Added Edge Functions `supabase/functions/caregiver-alert/index.ts` and `supabase/functions/triage-audit/index.ts`.
+- Live emulator audit fixes: hid floating SOS FAB on `MainTab.ASSISTANT` so it never blocks the chat Send button, fixed `"Remainders"` → `"Reminders"`, and `"Personalized Health Ai"` → `"Personalized Health AI"`.
+- Added `ClinicalSafetyEnginesTest.kt` (6 tests); **23/23 tests passing**, verified APK build and live emulator launch.

@@ -10,6 +10,18 @@
 | Visual screenshot inspection | PASS (2 minor UX issues found) | `app_screen.png` (`HealthAssist` header), `home_screen.png` (FAB overlap on scroll), `profile_screen.png` (truncated subtitle) |
 | Supabase security advisor | PASS | `0` lints on `fxtidozakkhkgpjtlcbd` |
 
+## Iteration 3 (NEXRISE 2026 Release) Verified Results
+| Suite / Check | Result | Evidence |
+|---|---|---|
+| `com.example.ClinicalSafetyEnginesTest` | PASS | 6/6 tests, 0 failures, 0 errors |
+| `com.example.AdherenceAndAgentTest` | PASS | 6/6 tests, 0 failures, 0 errors |
+| `com.example.SupabaseSyncMergeHelperTest` | PASS | 4/4 tests, 0 failures, 0 errors |
+| `com.example.ExampleUnitTest` | PASS | 6/6 tests, 0 failures, 0 errors |
+| `com.example.ExampleRobolectricTest` | PASS | 1/1 test, 0 failures, 0 errors |
+| Total Automated Tests | **23/23 PASS** | 0 failures, 0 errors |
+| Supabase live security advisor (`fxtidozakkhkgpjtlcbd`) | PASS | `0` lints across 8 RLS-enabled tables |
+| Live emulator visual audit (`ArogyaSathi_API36`) | PASS | Caught & fixed floating SOS FAB overlapping AI Send button + `"Remainders"` typo + `"Personalized Health Ai"` casing; verified `AarogyaSathi` rebrand & `Patient` default profile |
+
 ## Iteration 2 Verified Results
 | Suite / Check | Result | Evidence |
 |---|---|---|

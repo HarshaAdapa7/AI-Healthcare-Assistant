@@ -3,13 +3,19 @@
 An offline-first, trilingual (**English, Telugu, Hindi**) Android healthcare companion built with **Kotlin, Jetpack Compose, Material 3, Room SQLite, and Supabase**.
 
 ## Key Features
+- **Medication Safety Shield (Offline Clinical Engine)**: Real-time detection of allergy cross-reactivity (e.g., Penicillin vs Amoxicillin), duplicate active ingredients (e.g., Dolo 650 + Crocin), drug-drug interactions (Aspirin/Warfarin/NSAIDs, duplicate ARBs), and absorption-timing conflicts (Levothyroxine + PPIs) in **English, Telugu, and Hindi**.
+- **Red-Flag Emergency Triage Engine**: Non-diagnostic WHO/ICMR-aligned urgency classifier (`CRITICAL_CALL_108`, `URGENT_ER_NOW`, `SEE_DOCTOR_24H`, `SELF_CARE_FIRST_AID`) inside the AI Assistant with 1-tap **Call 108**, **GPS SOS SMS**, and nearest trauma center routing.
+- **1-Tap Shareable Doctor Visit Brief**: Generates a structured clinical handoff summarizing demographics, allergies, active medications, live safety alerts, adherence %, flagged abnormal labs, and upcoming visits via Android's native Share Sheet.
 - **Emergency SOS (Offline-Ready)**: 1-tap `108` ambulance & `112` national emergency dialing, live GPS SMS alert to emergency contacts, nearest trauma hospital lookup, and offline first-aid guides with video tutorials.
-- **Reliable Medication Reminders**: `AlarmManager.setExactAndAllowWhileIdle` + `BootReceiver` recovery, plus an **Alarm Reliability Guard** that checks `canScheduleExactAlarms()` and battery optimization exemptions so OEM battery killers don't silence doses.
-- **Adherence Tracking & Caregiver Loop**: Pure-Kotlin compliance %, daily streak tracking, and 1-tap caregiver check-in SMS alerts.
-- **Multilingual AI & Voice Assistant**: Offline rule-based reminder/first-aid agent and voice-driven agentic assistant with optional Gemini API integration.
+- **Reliable Medication Reminders & Adherence**: `AlarmManager.setExactAndAllowWhileIdle` + `BootReceiver` recovery, **Alarm Reliability Guard** (exact-alarm & battery-optimization checks), compliance %, daily streak tracking, and 1-tap caregiver check-in SMS.
 - **Hospital Locator & Routing**: Filterable facility discovery (Government, Private, Emergency, High Rated, Nearest), distance/travel estimates, and Google Maps handoff.
-- **Medical Reports Vault & Supabase Sync**: Local offline cache + bidirectional Supabase PostgreSQL sync (`patient_profiles`, `medications`, `appointments`, `checkups`, `medical_reports`) protected by owner-only Row Level Security (RLS) and **Android Keystore AES-256-GCM** encrypted session persistence.
+- **Medical Reports Vault & Supabase Sync**: Local offline cache + bidirectional Supabase PostgreSQL sync (`patient_profiles`, `medications`, `appointments`, `checkups`, `medical_reports`) + `caregiver_alerts` & non-PHI `triage_events`, protected by owner-only RLS and **Android Keystore AES-256-GCM** encrypted session persistence.
 - **Doctor Portal**: Authenticated Supabase Auth portal for reviewing and managing appointment requests.
+
+## Backend Edge Functions (`supabase/functions/`)
+- `gemini-proxy`: Server-side JWT-authenticated Gemini API proxy (keeps `GEMINI_API_KEY` off the APK).
+- `caregiver-alert`: Records missed-dose escalations in `caregiver_alerts` and relays to optional webhook/SMS providers.
+- `triage-audit`: Logs anonymous, non-PHI urgency tier telemetry (`triage_events`).
 
 ## Tech Stack
 - **Android**: Kotlin `2.2.10`, Jetpack Compose, Material 3, AGP `9.1.1`, `minSdk 24`, `targetSdk 36`, `compileSdk 36.1`

@@ -303,6 +303,16 @@ fun ReportsScreen(
                         }
 
                         IconButton(
+                            onClick = { viewModel.shareDoctorVisitBrief(context) },
+                            modifier = Modifier
+                                .size(40.dp)
+                                .border(1.dp, HealthTeal.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+                                .testTag("share_visit_brief_btn")
+                        ) {
+                            Icon(Icons.Default.Share, contentDescription = "Share Visit Brief", tint = HealthTeal)
+                        }
+
+                        IconButton(
                             onClick = { showJsonModal = true },
                             modifier = Modifier
                                 .size(40.dp)
