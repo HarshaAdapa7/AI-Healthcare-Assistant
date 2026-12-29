@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AarogyaSathi — AI Healthcare Assistant & Rural 2G IVR | NEXRISE 2026</title>
+<meta name="description" content="Offline-first, trilingual (English, Telugu, Hindi) Android AI healthcare assistant with Gramin 2G Keypad IVR showcase, offline Medication Safety Shield, Emergency 108 Triage, and live Google Maps + Gemini integration." />
+<style>
+  :root {
+    --navy:#0A192F; --navy2:#112642; --teal:#0D9488; --teal-b:#2DD4BF;
+    --bg:#F4F7FA; --card:#FFFFFF; --text:#0F172A; --muted:#475569; --red:#DC2626;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  .hero {
+    background:
+      radial-gradient(circle at 12% 20%, rgba(45,212,191,.18), transparent 38%),
+      radial-gradient(circle at 86% 78%, rgba(37,99,235,.22), transparent 42%),
+      linear-gradient(135deg,#050D1A 0%,var(--navy) 55%,#0C2A3B 100%);
+    color:#fff; padding:42px 24px 72px;
+  }
+  .wrap { max-width:1180px; margin:0 auto; }
+  nav { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:48px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:12px; font-weight:900; font-size:21px; }
+  .brand-mark { width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,var(--teal-b),var(--teal)); display:grid; place-items:center; color:#052e2b; font-size:24px; font-weight:900; }
+  .nav-links { display:flex; gap:18px; flex-wrap:wrap; align-items:center; }
+  .nav-links a { color:#CBD5E1; text-decoration:none; font-size:14px; font-weight:600; }
+  .nav-links a:hover { color:var(--teal-b); }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:12px; font-weight:800; font-size:14px; text-decoration:none; cursor:pointer; border:none; transition:.18s; }
+  .btn-primary { background:linear-gradient(135deg,var(--teal-b),var(--teal)); color:#042f2e; }
+  .btn-primary:hover { transform:translateY(-1px); filter:brightness(1.06); }
+  .btn-ghost { background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.24); }
+  .btn-ghost:hover { background:rgba(255,255,255,.18); }
+  .hero-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:40px; align-items:center; }
+  @media(max-width:900px){ .hero-grid,.ivr-grid { grid-template-columns:1fr!important; } h1{font-size:42px!important;} }
+  .pill { display:inline-block; padding:6px 14px; border-radius:999px; border:1.5px solid var(--teal-b); background:rgba(45,212,191,.12); color:var(--teal-b); font-size:12px; font-weight:800; letter-spacing:.08em; }
+  h1 { font-size:60px; font-weight:900; line-height:1.02; margin:16px 0 12px; letter-spacing:-.02em; }
+  .hero-sub { font-size:21px; font-weight:700; color:var(--teal-b); margin-bottom:16px; }
+  .hero p { color:#CBD5E1; font-size:16px; max-width:580px; margin-bottom:24px; }
+  .cta-row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:28px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  @media(max-width:600px){ .kpis{grid-template-columns:repeat(2,1fr);} }
+  .kpi { background:rgba(17,38,66,.82); border:1px solid rgba(45,212,191,.28); border-radius:14px; padding:12px; text-align:center; }
+  .kpi b { display:block; font-size:20px; color:var(--teal-b); }
+  .kpi span { font-size:11.5px; color:#CBD5E1; }
+  .phone-pair { display:flex; gap:16px; justify-content:center; align-items:center; }
+  .phone { background:#020617; border:3px solid #334155; border-radius:28px; padding:7px; box-shadow:0 24px 50px rgba(0,0,0,.45); max-width:225px; }
+  .phone img { width:100%; border-radius:21px; display:block; }
+
+  section { padding:64px 24px; }
+  .sec-kicker { font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--teal); margin-bottom:6px; }
+  h2 { font-size:34px; font-weight:900; margin-bottom:14px; letter-spacing:-.015em; }
+  .sec-sub { color:var(--muted); max-width:740px; margin-bottom:32px; font-size:16px; }
+
+  .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid #E2E8F0; border-radius:18px; padding:22px; box-shadow:0 6px 20px rgba(15,23,42,.05); }
+  .card h3 { font-size:18px; margin-bottom:8px; color:var(--navy); }
+  .card p { font-size:14px; color:var(--muted); }
+  .tag { display:inline-block; font-size:11px; font-weight:800; padding:3px 9px; border-radius:99px; background:#CCFBF1; color:#0F766E; margin-bottom:10px; }
+
+  /* Interactive 2G Keypad IVR Web Simulator */
+  .ivr-sec { background:linear-gradient(135deg,#071324,var(--navy)); color:#fff; }
+  .ivr-sec .sec-kicker { color:var(--teal-b); }
+  .ivr-sec .sec-sub { color:#CBD5E1; }
+  .ivr-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:36px; align-items:start; }
+  .ivr-box { background:#0F233D; border:1.5px solid rgba(45,212,191,.35); border-radius:22px; padding:22px; }
+  .ivr-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+  .ivr-log { background:rgba(0,0,0,.32); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:14px; height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; margin-bottom:14px; font-size:14px; }
+  .msg-ai { background:rgba(255,255,255,.12); padding:10px 14px; border-radius:12px; max-width:92%; }
+  .msg-me { background:var(--teal); padding:7px 12px; border-radius:10px; align-self:flex-end; font-weight:700; font-size:13px; }
+  .msg-sms { background:#1E293B; border:1px solid var(--teal-b); padding:10px 12px; border-radius:10px; font-family:monospace; font-size:12.5px; color:#CCFBF1; }
+  .keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .key { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); border-radius:14px; padding:12px 6px; color:#fff; cursor:pointer; text-align:center; transition:.12s; }
+  .key:hover { background:rgba(45,212,191,.25); border-color:var(--teal-b); }
+  .key:active { transform:scale(.96); }
+  .key b { display:block; font-size:21px; }
+  .key span { font-size:10px; color:#CBD5E1; letter-spacing:.06em; }
+  .key.end b { color:#FCA5A5; }
+  .ivr-actions { display:flex; gap:10px; margin-top:12px; }
+  .ivr-actions button { flex:1; }
+
+  .video-wrap { background:#020617; border-radius:20px; overflow:hidden; box-shadow:0 24px 60px rgba(15,23,42,.22); border:2px solid #1E293B; }
+  video { width:100%; display:block; }
+
+  .shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:18px; }
+  .shot { background:#fff; border:1px solid #E2E8F0; border-radius:18px; padding:10px; text-align:center; box-shadow:0 4px 16px rgba(15,23,42,.05); }
+  .shot img { width:100%; border-radius:12px; cursor:zoom-in; }
+  .shot figcaption { font-size:12.5px; font-weight:700; color:#334155; margin-top:8px; }
+
+  .team { display:flex; gap:28px; flex-wrap:wrap; justify-content:center; margin-top:20px; }
+  .member { background:#fff; border:1px solid #E2E8F0; border-radius:20px; padding:22px 26px; text-align:center; width:240px; }
+  .member img { width:110px; height:110px; border-radius:50%; object-fit:cover; object-position:center 20%; border:3px solid var(--teal); margin-bottom:12px; }
+  .member b { display:block; font-size:16px; color:var(--navy); }
+  .member span { font-size:13px; color:var(--teal); font-weight:700; }
+
+  footer { background:#050D1A; color:#94A3B8; padding:36px 24px; text-align:center; font-size:13.5px; }
+  footer a { color:var(--teal-b); text-decoration:none; }
+  .lightbox { position:fixed; inset:0; background:rgba(2,6,23,.9); display:none; place-items:center; z-index:99; padding:24px; cursor:zoom-out; }
+  .lightbox img { max-height:92vh; max-width:92vw; border-radius:16px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav>
+      <div class="brand"><div class="brand-mark">+</div>AarogyaSathi</div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#ivr-demo">Try 2G IVR Live</a>
+        <a href="#video">Demo Video</a>
+        <a href="#gallery">Screenshots</a>
+        <a href="#team">Team</a>
+        <a class="btn btn-primary" href="https://github.com/HarshaAdapa7/AI-Healthcare-Assistant" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </nav>
+
+    <div class="hero-grid">
+      <div>
+        <span class="pill">NEXRISE 2026 &nbsp;•&nbsp; PROBLEM STATEMENT #1</span>
+        <h1>AarogyaSathi</h1>
+        <div class="hero-sub">Offline-First, Trilingual AI Healthcare Assistant &amp; Rural 2G Keypad Calling</div>
+        <p>Built for smartphones <strong>and</strong> basic 2G keypad phones — combining Voice-First EN / తెలుగు / हिंदी guidance, WHO/ICMR-aligned 108 triage, offline drug safety checks, and live Google Maps + Gemini routing.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#ivr-demo">📞 Try Live 2G IVR Demo</a>
+          <a class="btn btn-ghost" href="downloads/AarogyaSathi_NEXRISE_2026_Deck.pdf" target="_blank">📄 Pitch Deck (PDF)</a>
+          <a class="btn btn-ghost" href="downloads/AarogyaSathi_NEXRISE_2026_Deck.pptx" download>📊 Deck (PPTX)</a>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><b>34 / 34</b><span>Tests Passing</span></div>
+          <div class="kpi"><b>0 Lints</b><span>Supabase RLS</span></div>
+          <div class="kpi"><b>EN•TE•HI</b><span>Voice-First AI</span></div>
+          <div class="kpi"><b>24.1 MB</b><span>Android APK</span></div>
+        </div>
+      </div>
+
+      <div class="phone-pair">
+        <div class="phone"><img src="assets/shots/10_voice_first_home.png" alt="Voice-First Home" /></div>
+        <div class="phone" style="margin-top:34px;"><img src="assets/shots/02_gramin_ivr_booked.png" alt="Gramin IVR Booking" /></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-kicker">Core Innovations</div>
+    <h2>Engineered for Rural Inclusion &amp; Clinical Safety</h2>
+    <p class="sec-sub">Every core safety, triage, alarm, and IVR workflow works <strong>100% offline</strong> with zero API cost, backed by verified live cloud APIs when connectivity is available.</p>
+    <div class="features">
+      <div class="card"><span class="tag">INNOVATION • 30%</span><h3>Gramin AI Keypad Call (2G IVR)</h3><p>Showcase simulator (<code>1800-108-7284</code>) with real audible DTMF tones, EN/TE/HI voice, real Room DB slot booking (<code>AS-XXXX</code>), and shareable 2G SMS receipt.</p></div>
+      <div class="card"><span class="tag">ACCESSIBILITY</span><h3>Voice-First for Non-Literate Users</h3><p>1-tap Home Audio Guide, Speak AI across 21 voice tools, Auto-Read-Aloud toggle, per-message <em>Listen</em> chips, and inline chat microphone.</p></div>
+      <div class="card"><span class="tag">SAFETY SHIELD</span><h3>Offline Medication Safety Shield</h3><p>Deterministic local engine catches allergy cross-reactivity, duplicate ingredients (Dolo 650 + Crocin), drug interactions, and absorption timing conflicts.</p></div>
+      <div class="card"><span class="tag">EMERGENCY</span><h3>WHO/ICMR 4-Tier 108 Triage</h3><p>Strictly non-diagnostic red-flag classifier surfacing instant 1-tap Call 108, live GPS SOS SMS, and nearest emergency hospital routing.</p></div>
+      <div class="card"><span class="tag">LIVE APIS</span><h3>Places (New), Routes v2 &amp; Gemini</h3><p>Real Visakhapatnam hospitals, traffic-aware Drive/Bike/Walk ETAs, and Gemini 3.5 Flash Lite → 3.5 Flash failover grounded strictly in verified facility data.</p></div>
+      <div class="card"><span class="tag">SECURITY</span><h3>Hardened Supabase Postgres 17</h3><p>8 RLS-protected tables (0 security lints), 3 JWT-verified Edge Functions (HTTP 401 unauthenticated), and AES-256-GCM encrypted Android Keystore sessions.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ivr-demo" class="ivr-sec">
+  <div class="wrap">
+    <div class="sec-kicker">Interactive Web Preview • Real DTMF Audio</div>
+    <h2>Try the Gramin AI Keypad Call Right Here</h2>
+    <p class="sec-sub">Interactive browser simulation of our in-app <strong>RuralIvrEngine</strong> (same EN / తెలుగు / हिंदी menu logic &amp; real Web Audio DTMF tones). Clearly labeled as a concept showcase simulator — no PSTN line claimed.</p>
+    <div class="ivr-grid">
+      <div class="ivr-box">
+        <div class="ivr-head">
+          <div><strong style="font-family:monospace;font-size:18px;">1800-108-7284</strong> <span id="ivr-status" style="color:var(--teal-b);font-size:12px;font-weight:800;margin-left:8px;">● READY</span></div>
+          <span id="ivr-lang-badge" class="pill" style="padding:4px 10px;font-size:11px;">ENGLISH</span>
+        </div>
+        <div id="ivr-log" class="ivr-log">
+          <div class="msg-ai">Tap <strong>Call AI</strong> to start the 2G keypad demo. Press <strong>1</strong> to book a doctor slot, <strong>3</strong> for nearest hospital, <strong>4</strong> for 108 emergency, or <strong>9</strong> to switch EN ↔ తెలుగు ↔ हिंदी!</div>
+        </div>
+        <div class="ivr-actions">
+          <button id="ivr-call-btn" class="btn btn-primary" onclick="ivrToggleCall()">📞 Call AI</button>
+          <button class="btn btn-ghost" onclick="ivrPress('9')">🌐 Switch Language (9)</button>
+        </div>
+      </div>
+
+      <div class="ivr-box">
+        <div class="keypad">
+          <button class="key" onclick="ivrPress('1')"><b>1</b><span>SLOT</span></button>
+          <button class="key" onclick="ivrPress('2')"><b>2</b><span>MEDS</span></button>
+          <button class="key" onclick="ivrPress('3')"><b>3</b><span>HOSP</span></button>
+          <button class="key" onclick="ivrPress('4')"><b>4</b><span>108 SOS</span></button>
+          <button class="key" onclick="ivrPress('5')"><b>5</b><span>VISITS</span></button>
+          <button class="key" onclick="ivrPress('6')"><b>6</b><span>MNO</span></button>
+          <button class="key" onclick="ivrPress('7')"><b>7</b><span>PQRS</span></button>
+          <button class="key" onclick="ivrPress('8')"><b>8</b><span>TUV</span></button>
+          <button class="key" onclick="ivrPress('9')"><b>9</b><span>LANG</span></button>
+          <button class="key" onclick="ivrPress('*')"><b>*</b><span>MENU</span></button>
+          <button class="key" onclick="ivrPress('0')"><b>0</b><span>REPEAT</span></button>
+          <button class="key end" onclick="ivrPress('#')"><b>#</b><span>END</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="video">
+  <div class="wrap">
+    <div class="sec-kicker">Full HD Showcase • 10 Scenes • 3 Presenters</div>
+    <h2>Watch the Narrated Demo Video (1080p)</h2>
+    <p class="sec-sub">Multi-presenter keynote film covering the problem, Gramin 2G IVR booking, Voice-First Telugu accessibility, live Google Maps &amp; Gemini, clinical safety, architecture, and verified metrics.</p>
+    <div class="video-wrap">
+      <video controls preload="metadata" poster="assets/shots/01_home_rural_ivr.png">
+        <source src="downloads/AarogyaSathi_NEXRISE_2026_Demo.mp4" type="video/mp4" />
+        Your browser does not support HTML5 video. <a href="downloads/AarogyaSathi_NEXRISE_2026_Demo.mp4">Download MP4</a>.
+      </video>
+    </div>
+  </div>
+</section>
+
+<section id="gallery" style="background:#fff;">
+  <div class="wrap">
+    <div class="sec-kicker">Verified Emulator Evidence • Visakhapatnam GPS</div>
+    <h2>Live App Screenshots</h2>
+    <p class="sec-sub">Click any screen to inspect full resolution.</p>
+    <div class="shots">
+      <figure class="shot"><img src="assets/shots/01_home_rural_ivr.png" alt="Home"/><figcaption>Home + Rural Keypad Card</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/02_gramin_ivr_booked.png" alt="IVR Booked"/><figcaption>IVR Token AS-2674 + SMS</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/03_gramin_ivr_telugu.png" alt="IVR Telugu"/><figcaption>Live Telugu IVR (Key 9)</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/10_voice_first_home.png" alt="Voice Home"/><figcaption>Audio Guide + మాట్లాడండి</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/11_voice_first_ai_chat.png" alt="Voice AI"/><figcaption>Auto-Read + Listen + Mic</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/04_live_places_hospitals.png" alt="Places"/><figcaption>15 Live Vizag Hospitals</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/05_live_routes_eta.png" alt="Routes"/><figcaption>Routes v2 Traffic ETA</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/06_live_gemini_ai.png" alt="Gemini"/><figcaption>Bold Telugu Gemini AI</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/07_emergency_triage_108.png" alt="Triage"/><figcaption>Critical Call 108 Triage</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/08_medication_adherence.png" alt="Meds"/><figcaption>Adherence + Alarm Guard</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/09_supabase_cloud_sync.png" alt="Sync"/><figcaption>Profile + Supabase Sync</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap" style="text-align:center;">
+    <div class="sec-kicker">NEXRISE 2026 • Organized by Infinity Rise</div>
+    <h2>Team AarogyaSathi</h2>
+    <div class="team">
+      <div class="member"><img src="assets/team/team1.png" alt="Team Lead"/><b>Team Lead</b><span>Product &amp; System Architecture</span></div>
+      <div class="member"><img src="assets/team/team2.png" alt="AI & Backend"/><b>AI &amp; Backend</b><span>Cloud, Safety &amp; Live APIs</span></div>
+      <div class="member"><img src="assets/team/team3.png" alt="Mobile & UX"/><b>Mobile &amp; UX</b><span>Rural IVR &amp; Localization</span></div>
+    </div>
+    <p style="margin-top:28px;font-size:14px;color:var(--muted);max-width:740px;margin-left:auto;margin-right:auto;">
+      <strong>Android APK Security Note:</strong> To prevent exposing private API keys in public binaries, release APKs should route Gemini through the deployed JWT-verified <code>gemini-proxy</code> Edge Function (<code>https://fxtidozakkhkgpjtlcbd.supabase.co</code>). Build instructions are in the <a href="https://github.com/HarshaAdapa7/AI-Healthcare-Assistant" style="color:var(--teal);font-weight:700;">GitHub repository</a>.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><strong>AarogyaSathi</strong> — Strictly a non-diagnostic healthcare navigation &amp; reminder assistant. In emergencies, dial <strong>108</strong> or <strong>112</strong> immediately.</p>
+    <p style="margin-top:8px;">Source Code: <a href="https://github.com/HarshaAdapa7/AI-Healthcare-Assistant">github.com/HarshaAdapa7/AI-Healthcare-Assistant</a> &nbsp;•&nbsp; Supabase Backend: <code>fxtidozakkhkgpjtlcbd.supabase.co</code></p>
+  </div>
+</footer>
+
+<div id="lb" class="lightbox" onclick="this.style.display='none'"><img id="lb-img" alt="Preview"/></div>
+
+<script>
+// Lightbox
+document.querySelectorAll('.shot img').forEach(img=>{
+  img.onclick=()=>{ document.getElementById('lb-img').src=img.src; document.getElementById('lb').style.display='grid'; };
+});
+
+// Real Web Audio DTMF tone synthesizer
+const DTMF = {
+  '1':[697,1209],'2':[697,1336],'3':[697,1477],
+  '4':[770,1209],'5':[770,1336],'6':[770,1477],
+  '7':[852,1209],'8':[852,1336],'9':[852,1477],
+  '*':[941,1209],'0':[941,1336],'#':[941,1477]
+};
+let actx;
+function playTone(k){
+  try {
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const [f1,f2] = DTMF[k]||[697,1209];
+    const g = actx.createGain(); g.gain.value = 0.08; g.connect(actx.destination);
+    [f1,f2].forEach(f=>{
+      const o=actx.createOscillator(); o.frequency.value=f; o.connect(g); o.start(); o.stop(actx.currentTime+0.13);
+    });
+  } catch(e){}
+}
+
+let active=false, state='IDLE', lang='en', spec='General Physician';
+const logEl = document.getElementById('ivr-log');
+const statusEl = document.getElementById('ivr-status');
+const callBtn = document.getElementById('ivr-call-btn');
+const langBadge = document.getElementById('ivr-lang-badge');
+
+const MENUS = {
+  en:"Welcome to AarogyaSathi Rural AI Helpline (Demo). Press 1 to book a doctor slot, 2 for medicine reminders, 3 for nearest hospital, 4 for 108 emergency, 9 to switch language, or # to end.",
+  te:"నమస్కారం! ఆరోగ్యసాథి గ్రామీణ AI హెల్ప్‌లైన్ (డెమో). స్లాట్ బుకింగ్ కోసం 1, మందుల కోసం 2, సమీప ఆసుపత్రి కోసం 3, 108 అత్యవసరం కోసం 4, భాష మార్చడానికి 9 నొక్కండి.",
+  hi:"नमस्ते! आरोग्यसाथी ग्रामीण AI हेल्पलाइन (डेमो)। स्लॉट बुकिंग के लिए 1, दवा रिमाइंडर के लिए 2, अस्पताल के लिए 3, आपातकाल 108 के लिए 4, भाषा बदलने के लिए 9 दबाएं।"
+};
+function addMsg(cls, txt){
+  const d=document.createElement('div'); d.className=cls; d.textContent=txt;
+  logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
+}
+function ivrToggleCall(){
+  if(!active){
+    active=true; state='MAIN'; logEl.innerHTML='';
+    statusEl.textContent='● LIVE'; callBtn.textContent='📵 End Call';
+    callBtn.style.background='#DC2626'; callBtn.style.color='#fff';
+    addMsg('msg-ai', MENUS[lang]);
+  } else { ivrPress('#'); }
+}
+function ivrPress(k){
+  playTone(k);
+  if(!active){ ivrToggleCall(); return; }
+  addMsg('msg-me', 'Pressed ['+k+']');
+  if(k==='#'){
+    active=false; state='IDLE'; statusEl.textContent='● ENDED';
+    callBtn.textContent='📞 Call AI'; callBtn.style.background=''; callBtn.style.color='';
+    addMsg('msg-ai', 'Thank you for calling AarogyaSathi Rural AI Helpline. Stay safe!'); return;
+  }
+  if(k==='9'){
+    lang = lang==='en' ? 'te' : (lang==='te' ? 'hi' : 'en');
+    langBadge.textContent = lang==='en'?'ENGLISH':(lang==='te'?'తెలుగు':'हिंदी');
+    state='MAIN'; addMsg('msg-ai', MENUS[lang]); return;
+  }
+  if(k==='*' || k==='0'){ state='MAIN'; addMsg('msg-ai', MENUS[lang]); return; }
+  if(state==='MAIN'){
+    if(k==='1'){ state='DEPT'; addMsg('msg-ai','Select department: Press 1 for General Physician, 2 for Pediatrics, 3 for Cardiology.'); }
+    else if(k==='2'){ state='MED'; addMsg('msg-ai','Daily tablet reminder: Press 1 for 08:00 AM or 2 for 08:30 PM.'); }
+    else if(k==='3'){ addMsg('msg-ai','Nearest verified govt facility: King George Hospital, Visakhapatnam (1.8 km). Phone: 0891-2564891.'); }
+    else if(k==='4'){ addMsg('msg-ai','🚨 EMERGENCY: Dial 108 Ambulance or 112 immediately. Nearest trauma hospital: Lotus / King George Hospital.'); }
+    else { addMsg('msg-ai','Press 1 (Slot), 2 (Meds), 3 (Hospital), 4 (108), or 9 (Language).'); }
+  } else if(state==='DEPT' && ['1','2','3'].includes(k)){
+    spec = k==='1'?'General Physician':(k==='2'?'Pediatrics':'Cardiology');
+    state='SLOT'; addMsg('msg-ai', spec+' selected. Tomorrow slot: Press 1 for 09:30 AM, 2 for 02:00 PM, 3 for 05:30 PM.');
+  } else if(state==='SLOT' && ['1','2','3'].includes(k)){
+    const t = k==='1'?'09:30 AM':(k==='2'?'02:00 PM':'05:30 PM');
+    const tok = 'AS-'+(1000+Math.floor(Math.random()*9000));
+    state='DONE';
+    addMsg('msg-ai','Confirmed! Token '+tok+' booked for '+spec+' at '+t+'. SMS receipt sent to your keypad phone.');
+    addMsg('msg-sms','2G SMS: AarogyaSathi OK! Token: '+tok+' | '+spec+' | Lotus Hospitals, Vizag | Tomorrow '+t+' | Call 108 if urgent.');
+  } else if(state==='MED' && ['1','2'].includes(k)){
+    const t = k==='1'?'08:00 AM':'08:30 PM'; state='DONE';
+    addMsg('msg-ai','Daily medication reminder set for '+t+'!');
+    addMsg('msg-sms','2G SMS: AarogyaSathi Reminder ON for '+t+' daily.');
+  } else { addMsg('msg-ai','Press * for Main Menu or # to end call.'); }
+}
+</script>
+</body>
+</html>
