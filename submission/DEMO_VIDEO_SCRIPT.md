@@ -1,41 +1,60 @@
-# AarogyaSathi — 3-Minute Winning Demo Video Script (NEXRISE 2026)
+# AarogyaSathi — Advanced Multi-Presenter Demo Video Script (NEXRISE 2026)
 
-**Target length:** `2:45 – 3:00`  
-**Resolution:** `1080p` landscape (record emulator on left, pitch deck/title card optional intro)  
-**GPS Tip:** Set emulator GPS to **Visakhapatnam (`lon=83.3150, lat=17.7214`)** before recording so live hospitals (`Lotus Hospitals`, `Rainbow Children's Hospital`, `King George Hospital`) display realistic distances!
-
----
-
-## Scene 1 — Hook & Real-World Problem (`0:00 – 0:25`)
-- **On Screen:** Slide 1 (`AarogyaSathi`) → cut immediately to live **Home Screen** (`Live GPS Active: Ram Nagar, Visakhapatnam`).
-- **Voiceover:**
-  > "Over 70% of rural India faces language barriers, unreliable internet, and unsafe self-medication — and hundreds of millions still carry basic 2G keypad phones that can't install any healthcare app. Meet **AarogyaSathi** — an offline-first, trilingual AI healthcare assistant built for smartphones **and** keypad phones."
-
-## Scene 2 — Signature Innovation: Gramin AI Keypad Call / 2G IVR (`0:25 – 1:10`)
-- **Tap Sequence:** Tap **Rural Keypad AI Call (`IVR DEMO`)** → Tap green **Call AI** → Press `1` (Book Slot) → Press `2` (Pediatrics) → Press `1` (Morning `09:30 AM`) → Show green banner **`Booked & Saved to App • Token AS-XXXX`** and **2G Keypad SMS Receipt** → Press `9` (instant switch to **తెలుగు**!).
-- **Voiceover:**
-  > "First, our flagship innovation for NEXRISE 2026: **Gramin AI Keypad Call**. Clearly labeled as an interactive showcase simulator, it models a toll-free 2G helpline with real audible DTMF tones and EN/Telugu/Hindi voice. Watch me press 1 to book a slot, 2 for Pediatrics, and 1 for 9:30 AM tomorrow. Behind the scenes, it queries our live hospital list, saves a **real** appointment into Room DB with token `AS-XXXX`, and builds a 2G SMS receipt for a basic keypad phone. Now watch me press **9** — the entire call switches instantly to **Telugu**. With one webhook adapter, this connects directly to Exotel or Twilio for real rural 2G calls."
-
-## Scene 3 — Live Places API (New), Routes API v2 & Grounded Gemini (`1:10 – 1:50`)
-- **Tap Sequence:** Back to Home → scroll to **Nearby Medical Services (15)** → tap **Directions** on `Rainbow Children's Hospital` (show live `DRIVE`, `TWO_WHEELER`, `WALK` traffic-aware ETAs) → tap **AI tab** → switch to **Hospital Guide** → ask `"Best hospital near me for child care"`.
-- **Voiceover:**
-  > "For smartphone users, AarogyaSathi runs live **Google Places API (New)** — pulling 15 real verified hospitals around Visakhapatnam with ratings and 24/7 status. Tapping Directions calls **Google Routes API v2** for live traffic-aware Drive, Two-Wheeler, and Walk ETAs. And in Hospital Guide, **Gemini 3.5 Flash Lite** — with automatic 3.5 Flash failover — answers strictly from real nearby hospital names, distances, and phone numbers, never hallucinating facilities."
-
-## Scene 4 — Offline Clinical Safety: Emergency Triage & Medication Shield (`1:50 – 2:25`)
-- **Tap Sequence:** Stay in **AI tab** → type `"chest pain and sweating"` → show immediate **CRITICAL: Call 108 Immediately** triage card with `Call 108` & `SOS SMS` buttons → open **Medications** (`+ Medicine` / Home card) → show **Adherence %**, **Alarm Reliability Guard**, and **Medication Safety Shield**.
-- **Voiceover:**
-  > "When lives are on the line, you can't wait on the cloud. Typing 'chest pain' triggers our offline, non-diagnostic **WHO/ICMR-aligned Emergency Triage Engine** with one-tap **Call 108**, live GPS SOS SMS, and the nearest emergency hospital. In Medications, our **Safety Shield** deterministically flags allergy conflicts, duplicate active ingredients like Dolo 650 plus Crocin, and drug interactions — all at zero API cost — while our **Alarm Reliability Guard** prevents Android battery savers from silently killing reminders."
-
-## Scene 5 — Security, Verification & Closing Impact (`2:25 – 2:55`)
-- **On Screen:** Open **Profile** (Supabase Cloud Sync) → quick cut to Slide 8 (Architecture) & Slide 10 (Verified Metrics: `34/34 tests`, `0 security lints`, `HTTP 401` on all Edge Functions) → Slide 12.
-- **Voiceover:**
-  > "Under the hood, AarogyaSathi syncs with **Supabase Postgres 17** across 8 tables protected by owner-only Row Level Security with **zero security advisor lints**, **3 JWT-verified Edge Functions**, **Android Keystore AES-256-GCM** encrypted sessions, and **34 out of 34 passing automated tests** in a compact 24 MB APK. Because healthcare accessibility should never depend on owning a smartphone, speaking English, or having 5G. Thank you, NEXRISE 2026 judges!"
+**Video File:** `submission/AarogyaSathi_NEXRISE_2026_Demo.mp4` (`1920×1080`, 30fps, H.264 + AAC Stereo, 3 neural presenter voices + ambient keynote score)  
+**Hackathon:** **NEXRISE 2026 — Global AI & Innovation Hackathon** (Organized by Infinity Rise)  
+**Problem Statement:** #1 — *AI-Powered Smart Healthcare Assistant*  
+**Judging Alignment:** Innovation & Creativity (30%) • Technical Implementation (25%) • Real-World Impact (20%) • Feasibility & Scalability (15%) • Presentation & Demo (10%)
 
 ---
 
-### Quick Recording Checklist
-- [ ] Phone/emulator Do Not Disturb ON (no stray pop-ups)
-- [ ] GPS set to Visakhapatnam (`83.3150, 17.7214`)
-- [ ] Audio level checked (speaker audio audible for DTMF beeps & TTS!)
-- [ ] Upload as **Unlisted YouTube** or **Google Drive (Anyone with link can view)**
-- [ ] Paste link into NEXRISE 2026 portal + `README.md`
+## Scene-by-Scene Script & Storyboard
+
+### Scene 1 — Opening Keynote & Vision *(Presenter 1 — Team Lead)*
+- **Visual:** Dark keynote hero backdrop, `NEXRISE 2026 • Global AI & Innovation Hackathon`, **AarogyaSathi** title, dual live phone frames (`Home` + `Gramin IVR Booking AS-2674`), **all 3 circular team portraits**.
+- **Narration:**
+  > "Welcome to NEXRISE 2026. Organized by Infinity Rise, this global challenge asks one bold question: how can AI deliver reliable healthcare to everyone? Meet AarogyaSathi — an offline-first, trilingual healthcare assistant built for smartphones, and for the hundreds of millions of rural citizens who still rely on basic 2G keypad phones."
+
+### Scene 2 — The Real-World Crisis *(Presenter 2 — AI & Backend)*
+- **Visual:** 4 stark pillar cards — *01 2G Keypad Phone Exclusion*, *02 Language & Literacy Gap*, *03 Connectivity & Emergency Delay*, *04 Preventable Medication Errors*.
+- **Narration:**
+  > "Today's healthcare apps silently leave rural families behind for four critical reasons. Basic 2G feature phones cannot install apps or browse data. English-only medical jargon alienates Telugu and Hindi speakers. Cloud-only tools stall during emergencies in low-signal villages. And preventable medication errors happen every day when patients mix brand names or lose alarms to aggressive battery savers."
+
+### Scene 3 — Signature Innovation (30%): Gramin AI Keypad Call *(Presenter 1 — Team Lead)*
+- **Visual:** `Home + Rural Keypad AI card` → `Confirmed Token AS-2674 + 2G SMS Receipt` for **Lotus Hospitals For Women & Children, Visakhapatnam**.
+- **Narration:**
+  > "Our flagship innovation for NEXRISE 2026 is Gramin AI Keypad Call — clearly labeled inside the app as an interactive showcase simulator. With real audible DTMF dial-pad tones and natural voice, a rural caller simply presses 1 to book a doctor slot, 2 for Pediatrics, and 1 for 9:30 AM. Our engine queries verified nearby hospitals, saves a real appointment into the local Room database with token AS-2674, and generates a compact 2G SMS receipt preview ready to share."
+
+### Scene 4 — Instant Regional Access: Key [9] → తెలుగు *(Presenter 3 — Mobile & Rural UX)*
+- **Visual:** Live Telugu IVR screen showing dynamic menu chips (`[1] స్లాట్ • [2] మందులు • [3] ఆసుపత్రి • [4] 108`) + path to Exotel/Twilio SIP webhook.
+- **Narration:**
+  > "Accessibility means meeting people in their own language. Mid-call, pressing key 9 switches the entire AI helpline instantly between English, Telugu, and Hindi — updating spoken voice prompts and interactive menu chips live, while preserving the patient's confirmed booking receipt. Replacing our simulator trigger with a single Exotel or Twilio SIP webhook connects this exact state machine to real 2G calls at national scale."
+
+### Scene 5 — Voice-First Experience for Non-Literate & Elderly Users *(Presenter 3 — Mobile & Rural UX)*
+- **Visual:** New verified screenshots — `Home` with **1-tap Audio Guide (`🔊`) & `మాట్లాడండి` Speak AI button**, and `AI Chat` with **`వినిపించు` Auto-Read-Aloud toggle**, **`వినండి` Listen chip**, and **inline `🎤 Mic` button**.
+- **Narration:**
+  > "For users who cannot read or type, AarogyaSathi is built Voice-First. On the Home screen, a one-tap Audio Guide speaks every button aloud, and Speak AI opens live voice control supporting 21 actions in English, Telugu, and Hindi. Inside AI Chat and Emergency Triage, an Auto-Read-Aloud toggle speaks every reply automatically, paired with a Listen button under every message and an inline microphone right beside the chat box — so nobody ever has to type during a health concern."
+
+### Scene 6 — Live Google Maps & Grounded Gemini AI *(Presenter 2 — AI & Backend)*
+- **Visual:** Triple live phone showcase — `15 Live Vizag Hospitals (Places New)`, `Traffic ETA (Routes v2)`, `Live Bold Telugu Gemini 3.5 Flash Lite`.
+- **Narration:**
+  > "For smartphone users, AarogyaSathi runs zero-hallucination live navigation. Google Places API New retrieves 15 verified hospitals around Visakhapatnam with ratings, 24-hour status, and phone numbers. Google Routes API version 2 calculates live traffic-aware Drive, Two-Wheeler, and Walking ETAs. And Gemini 3.5 Flash Lite — with automatic 3.5 Flash failover — responds in crisp native Telugu or English, grounded strictly in real nearby hospital data."
+
+### Scene 7 — Offline Clinical Safety & 108 Triage *(Presenter 3 — Mobile & Rural UX)*
+- **Visual:** `CRITICAL: Call 108 Immediately` live card + 4-tier WHO/ICMR urgency ladder + Medication Safety Shield (`$0/check`, 100% offline).
+- **Narration:**
+  > "In a medical emergency, every second counts. Our WHO and ICMR aligned Red-Flag Triage Engine runs completely offline with zero diagnosis claims — classifying symptoms into four urgency tiers and surfacing one-tap Call 108, live GPS SOS SMS, and the nearest emergency hospital. Alongside it, our deterministic Medication Safety Shield checks allergy cross-reactivity, duplicate active ingredients like Dolo 650 plus Crocin, drug interactions, and absorption timing — all at zero API cost."
+
+### Scene 8 — Continuity of Care & Encrypted Sync *(Presenter 1 — Team Lead)*
+- **Visual:** `Adherence + Alarm Reliability Guard` + clean `Patient Profile & Supabase Cloud Sync`.
+- **Narration:**
+  > "Beyond emergencies, AarogyaSathi protects daily continuity of care. Exact alarms with BootReceiver recovery are guarded by our Alarm Reliability Guard, which catches restricted battery settings before a dose is missed. Patients track real compliance percentages and streaks, send one-tap caregiver check-in messages, export a structured Doctor Visit Brief, and sync bidirectionally with Supabase using Android Keystore AES-256-GCM encrypted sessions."
+
+### Scene 9 — Architecture, Security & Verified Proof *(Presenter 2 — AI & Backend)*
+- **Visual:** 4 giant glowing KPI cards (`34/34 Tests`, `0 Security Lints`, `HTTP 401 Enforced`, `24.1 MB APK`) + 3-layer architecture flow.
+- **Narration:**
+  > "Every number in this demo is verified, never mocked. Under the hood: Kotlin and Jetpack Compose, Room SQLite, and Supabase Postgres 17 with 8 tables protected by owner-only Row Level Security and zero security advisor lints. Three JWT-verified Deno Edge Functions keep API keys server-side and reject unauthenticated calls with HTTP 401. Our compact 24 megabyte APK passes all 34 automated tests across 8 suites with zero failures."
+
+### Scene 10 — Impact, Vision & Closing *(Presenter 1 — Team Lead)*
+- **Visual:** Closing quote, **all 3 circular team portraits**, GitHub repository URL, non-diagnostic safety badge, *"Thank You, NEXRISE 2026 Judges!"*.
+- **Narration:**
+  > "Healthcare accessibility should never depend on owning a smartphone, speaking English, or having 5G. With zero-cost offline safety engines and a clear path to real telecom IVR and ABDM integration, AarogyaSathi is built for real lives and ready to scale. Thank you, NEXRISE 2026 judges!"

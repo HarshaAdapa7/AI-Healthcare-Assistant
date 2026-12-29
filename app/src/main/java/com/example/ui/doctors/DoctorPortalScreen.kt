@@ -149,8 +149,7 @@ fun DoctorPortalScreen(viewModel: AppViewModel, onBackClick: () -> Unit) {
     }
 
     // Patient Profile Dialog
-    if (viewingPatientAppt != null) {
-        val appt = viewingPatientAppt!!
+    viewingPatientAppt?.let { appt ->
         AlertDialog(
             onDismissRequest = { viewingPatientAppt = null },
             title = { Text("Patient Profile") },

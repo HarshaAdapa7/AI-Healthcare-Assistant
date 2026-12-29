@@ -59,13 +59,28 @@ class SimCardManager(private val context: Context, private val prefsManager: Pre
                         val carrier = info.carrierName?.toString()?.ifBlank { "Carrier" } ?: "Network"
                         val displayName = info.displayName?.toString()?.ifBlank { "SIM ${slot + 1}" } ?: "SIM ${slot + 1}"
                         val number = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            try {
-                                subscriptionManager?.getPhoneNumber(info.subscriptionId)?.ifBlank { null }
-                            } catch (_: Exception) {
+                            val hasNumPerm = ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.READ_PHONE_NUMBERS
+                            ) == PackageManager.PERMISSION_GRANTED
+                            if (hasNumPerm) {
+                                try {
+                                    subscriptionManager?.getPhoneNumber(info.subscriptionId)?.ifBlank { null }
+                                } catch (_: SecurityException) {
+                                    null
+                                } catch (_: Exception) {
+                                    null
+                                }
+                            } else {
                                 null
                             }
                         } else {
-                            info.number?.ifBlank { null }
+                            try {
+                                @Suppress("DEPRECATION")
+                                info.number?.ifBlank { null }
+                            } catch (_: SecurityException) {
+                                null
+                            }
                         } ?: prefsManager.getSimPhoneNumber(slot)
 
                         detectedSims.add(

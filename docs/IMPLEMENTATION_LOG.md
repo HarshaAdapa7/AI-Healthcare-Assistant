@@ -53,3 +53,9 @@
 - Built `RuralIvrScreen.kt`: authentic dark telecom call showcase UI (`1800-108-7284` — explicitly labeled **Showcase Simulator**, zero false PSTN claims) with live call timer, pulsing AI speaking ring, audible `ToneGenerator` DTMF tones, real `SpeechManager` EN/TE/HI TTS & voice mic input, dynamic menu chips, live transcript, and shareable 2G SMS receipt preview.
 - Added Home banner (`Rural Keypad AI Call • IVR DEMO`) right below `"Talk to agent"` in `HomeScreen.kt` and wired `SubScreen.RURAL_IVR` in `AppViewModel.kt` / `MainActivity.kt` so all bookings & reminders persist to real Room DB and schedule real alarms.
 - Added `RuralIvrEngineTest.kt` (6 tests). Verified **34/34 tests passing** across 8 suites, APK **24.13 MB**, and live emulator end-to-end flow (`ivr_booked_live.png`, `ivr_telugu_live.png`) with 0 crashes. (No cloud deployments or git push performed — waiting for user review.)
+
+## Iteration 6 — Voice-First Accessibility Upgrade & Final NEXRISE 2026 Media Package (2026-12-29)
+- Added 1-tap **Home Audio Guide (`🔊`)** button + **Speak AI** (`మాట్లాడండి` / `बोलें`) mic shortcut + *"No typing needed"* hero banner in `HomeScreen.kt`.
+- Added **Auto-Read-Aloud** top-bar toggle (ON by default), per-message **1-tap `Listen`/`Stop` (`వినండి`/`सुनें`) chip**, **inline Mic button** in the input bar, and `cleanForSpeech()` Markdown/emoji sanitizer in `AssistantScreen.kt`.
+- Verified **34/34 tests passing**, APK **24.13 MB**, and live Telugu emulator screenshots (`10_voice_first_home.png`, `11_voice_first_ai_chat.png`) with 0 crashes.
+- Updated both **13-slide decks** (`AarogyaSathi_NEXRISE_2026_Deck.pdf`, `.pptx`), **10-scene narrated 1080p MP4 demo video** (with all 3 team portraits & neural multi-presenter voices), and `DEMO_VIDEO_SCRIPT.md`.

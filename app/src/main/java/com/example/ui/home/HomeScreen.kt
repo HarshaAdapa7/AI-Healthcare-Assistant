@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -196,28 +197,60 @@ fun HomeScreen(
                         }
                     }
 
-                    // AI Voice Agent Header Button (Replaced 108 SOS as requested)
-                    Button(
-                        onClick = { viewModel.openAgenticVoiceAssistant() },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = HealthTeal,
-                            contentColor = Color.White
-                        ),
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        modifier = Modifier.testTag("ai_voice_agent_header_btn")
+                    // Voice-First Audio Guide + AI Voice Agent Header Buttons
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = "AI Voice Agent",
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "AI Voice Agent",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold
-                        )
+                        IconButton(
+                            onClick = {
+                                val guide = when (language) {
+                                    AppLanguage.TELUGU -> "నమస్కారం! నేను మీ ఆరోగ్యసాథి. ఏమీ టైప్ చేయాల్సిన అవసరం లేదు. AI వాయిస్ బటన్ నొక్కి తెలుగులో మాట్లాడండి. లేదా 2G కీప్యాడ్ కాల్ నొక్కండి. అత్యవసరం అయితే ఎర్ర 108 బటన్ నొక్కండి."
+                                    AppLanguage.HINDI -> "नमस्ते! मैं आपका आरोग्यसाथी हूँ। कुछ लिखने की ज़रूरत नहीं है। AI वॉयस बटन दबाकर हिंदी में बोलें। या 2G कीपैड कॉल खोलें। आपातकाल में लाल 108 बटन दबाएं।"
+                                    AppLanguage.ENGLISH -> "Welcome to AarogyaSathi. No typing needed. Tap AI Voice Agent and speak naturally in English, Telugu, or Hindi. Or tap Rural Keypad AI Call for a 2G phone demo. In an emergency, tap red SOS for 108."
+                                }
+                                viewModel.speechManager.speak(guide, language)
+                            },
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(HealthTeal.copy(alpha = 0.14f))
+                                .testTag("home_audio_guide_btn")
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                                contentDescription = "Listen to Home guide",
+                                tint = HealthTealDark,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+
+                        Button(
+                            onClick = { viewModel.openAgenticVoiceAssistant() },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = HealthTeal,
+                                contentColor = Color.White
+                            ),
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.testTag("ai_voice_agent_header_btn")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Mic,
+                                contentDescription = "AI Voice Agent",
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = when (language) {
+                                    AppLanguage.TELUGU -> "మాట్లాడండి"
+                                    AppLanguage.HINDI -> "बोलें"
+                                    AppLanguage.ENGLISH -> "Speak AI"
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
 
@@ -296,7 +329,11 @@ fun HomeScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = "Talk to agent",
+                                    text = when (language) {
+                                        AppLanguage.TELUGU -> "మాట్లాడి యాప్ నడపండి"
+                                        AppLanguage.HINDI -> "बोलकर ऐप चलाएं"
+                                        AppLanguage.ENGLISH -> "Talk to agent"
+                                    },
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 15.sp
@@ -306,7 +343,11 @@ fun HomeScreen(
                             }
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "automate the app with personal AI",
+                                text = when (language) {
+                                    AppLanguage.TELUGU -> "టైప్ అవసరం లేదు • తెలుగు / హిందీ / EN"
+                                    AppLanguage.HINDI -> "लिखना ज़रूरी नहीं • हिंदी / తెలుగు / EN"
+                                    AppLanguage.ENGLISH -> "No typing needed • Voice-first EN / TE / HI"
+                                },
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                 color = Color.White.copy(alpha = 0.8f)
                             )

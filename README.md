@@ -11,7 +11,7 @@
 ![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20TE%20%7C%20HI-2563EB?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Android-SDK%2024–36%20%7C%20Compose-1E293B?style=for-the-badge)
 
-[**Pitch Deck (PDF)**](submission/AarogyaSathi_NEXRISE_2026_Deck.pdf) · [**Pitch Deck (PPTX)**](submission/AarogyaSathi_NEXRISE_2026_Deck.pptx) · [**Demo Video Script**](submission/DEMO_VIDEO_SCRIPT.md) · [**Submission Details**](submission/SUBMISSION_PACKAGE.md)
+[**Live Interactive Showcase**](https://harshaadapa7.github.io/AI-Healthcare-Assistant/) · [**Pitch Deck (PDF)**](submission/AarogyaSathi_NEXRISE_2026_Deck.pdf) · [**Pitch Deck (PPTX)**](submission/AarogyaSathi_NEXRISE_2026_Deck.pptx) · [**Demo Video Script**](submission/DEMO_VIDEO_SCRIPT.md) · [**Submission Details**](submission/SUBMISSION_PACKAGE.md)
 
 </div>
 
@@ -44,6 +44,10 @@ Over **70% of India's rural population** faces language barriers, spotty mobile 
 | Emergency Triage (`Call 108`) | Medication Adherence & Guard | Supabase Auth & Cloud Sync |
 |---|---|---|
 | <img src="docs/screenshots/07_emergency_triage_108.png" width="230" alt="Critical Call 108 triage card"/> | <img src="docs/screenshots/08_medication_adherence.png" width="230" alt="Medication adherence and reliability guard"/> | <img src="docs/screenshots/09_supabase_cloud_sync.png" width="230" alt="Supabase Cloud Sync"/> |
+
+| Voice-First Telugu Home (`🔊` Guide) | Voice-First AI Chat (Auto-Read & Mic) |
+|---|---|
+| <img src="docs/screenshots/10_voice_first_home.png" width="230" alt="Telugu Voice-First Home with Audio Guide and Speak AI"/> | <img src="docs/screenshots/11_voice_first_ai_chat.png" width="230" alt="Voice-First AI Chat with Auto-Read toggle, Listen chip, and inline Mic"/> |
 
 ---
 

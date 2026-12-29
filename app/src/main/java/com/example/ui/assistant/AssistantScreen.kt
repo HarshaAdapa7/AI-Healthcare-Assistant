@@ -1,5 +1,10 @@
 package com.example.ui.assistant
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -13,6 +18,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -28,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.example.ai.IntentType
 import com.example.ai.StructuredAIOutput
 import com.example.ai.TriageLevel
@@ -50,17 +59,56 @@ fun AssistantScreen(
     onNavigateToRoute: (Hospital) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val language by viewModel.language.collectAsState()
     val chatMessages by viewModel.chatMessages.collectAsState()
     val isAiThinking by viewModel.isAiThinking.collectAsState()
     val assistantMode by viewModel.assistantMode.collectAsState()
+    val isVoiceListening by viewModel.isVoiceListening.collectAsState()
+    val isVoiceSpeaking by viewModel.isVoiceSpeaking.collectAsState()
 
     var inputText by remember { mutableStateOf("") }
+    var autoReadAloud by remember { mutableStateOf(true) }
+    var lastSpokenMsgId by remember { mutableStateOf<String?>(null) }
+    var activeSpeakingMsgId by remember { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
+
+    val micPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            viewModel.speechManager.startListening(language) { spoken ->
+                if (spoken.isNotBlank()) {
+                    viewModel.sendAiMessage(spoken)
+                }
+            }
+        } else {
+            Toast.makeText(context, "Microphone permission is required for voice commands.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.speechManager.stopSpeaking()
+        }
+    }
 
     LaunchedEffect(chatMessages.size, isAiThinking) {
         if (chatMessages.isNotEmpty()) {
             listState.animateScrollToItem(chatMessages.size)
+            val latest = chatMessages.last()
+            if (autoReadAloud && latest.sender == MessageSender.ASSISTANT && latest.id != lastSpokenMsgId && chatMessages.size > 1) {
+                lastSpokenMsgId = latest.id
+                activeSpeakingMsgId = latest.id
+                val prefix = latest.triageAssessment?.let { "${it.title}. " }.orEmpty()
+                viewModel.speechManager.speak(cleanForSpeech(prefix + latest.text), language)
+            }
+        }
+    }
+
+    LaunchedEffect(isVoiceSpeaking) {
+        if (!isVoiceSpeaking) {
+            activeSpeakingMsgId = null
         }
     }
 
@@ -155,6 +203,44 @@ fun AssistantScreen(
                                     text = if (assistantMode == AssistantMode.REMINDER_AGENT) "⚡ Offline On-Device • Private & Local" else "🌐 Cloud Gemini AI • Smart Healthcare",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = HealthTeal
+                                )
+                            }
+                        }
+
+                        // Voice-First Auto-Read-Aloud Toggle (for non-literate & elderly accessibility)
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = if (autoReadAloud) HealthTeal.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, if (autoReadAloud) HealthTeal.copy(alpha = 0.45f) else Color.Transparent),
+                            modifier = Modifier
+                                .clickable {
+                                    autoReadAloud = !autoReadAloud
+                                    if (!autoReadAloud) {
+                                        viewModel.speechManager.stopSpeaking()
+                                    }
+                                }
+                                .testTag("ai_auto_read_toggle")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (autoReadAloud) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                                    contentDescription = if (autoReadAloud) "Auto read aloud on" else "Auto read aloud off",
+                                    tint = if (autoReadAloud) HealthTealDark else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = when (language) {
+                                        AppLanguage.TELUGU -> if (autoReadAloud) "వినిపించు" else "మ్యూట్"
+                                        AppLanguage.HINDI -> if (autoReadAloud) "बोलें" else "म्यूट"
+                                        AppLanguage.ENGLISH -> if (autoReadAloud) "Read" else "Muted"
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (autoReadAloud) HealthTealDark else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -265,6 +351,40 @@ fun AssistantScreen(
                                 .weight(1f)
                                 .testTag("ai_chat_input")
                         )
+
+                        // 1-Tap Voice Command Mic Button (no typing needed for non-literate users)
+                        IconButton(
+                            onClick = {
+                                if (isVoiceListening) {
+                                    viewModel.speechManager.stopListening()
+                                } else {
+                                    val granted = ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.RECORD_AUDIO
+                                    ) == PackageManager.PERMISSION_GRANTED
+                                    if (granted) {
+                                        viewModel.speechManager.startListening(language) { spoken ->
+                                            if (spoken.isNotBlank()) {
+                                                viewModel.sendAiMessage(spoken)
+                                            }
+                                        }
+                                    } else {
+                                        micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                    }
+                                }
+                            },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(if (isVoiceListening) HealthEmergency else HealthTeal.copy(alpha = 0.14f))
+                                .testTag("ai_inline_mic_btn")
+                        ) {
+                            Icon(
+                                imageVector = if (isVoiceListening) Icons.Default.Stop else Icons.Default.Mic,
+                                contentDescription = "Speak message",
+                                tint = if (isVoiceListening) Color.White else HealthTealDark
+                            )
+                        }
 
                         IconButton(
                             onClick = {
@@ -414,6 +534,51 @@ fun AssistantScreen(
                                         color = if (isUser) Color.White else MaterialTheme.colorScheme.onSurface,
                                         lineHeight = 22.sp
                                     )
+
+                                    // 1-Tap Listen / Stop button on every assistant reply (Voice-First Accessibility)
+                                    if (!isUser) {
+                                        val isThisSpeaking = activeSpeakingMsgId == msg.id && isVoiceSpeaking
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Surface(
+                                            shape = RoundedCornerShape(14.dp),
+                                            color = if (isThisSpeaking) HealthEmergency.copy(alpha = 0.12f) else HealthTeal.copy(alpha = 0.10f),
+                                            modifier = Modifier
+                                                .clickable {
+                                                    if (isThisSpeaking) {
+                                                        viewModel.speechManager.stopSpeaking()
+                                                        activeSpeakingMsgId = null
+                                                    } else {
+                                                        activeSpeakingMsgId = msg.id
+                                                        val prefix = msg.triageAssessment?.let { "${it.title}. " }.orEmpty()
+                                                        viewModel.speechManager.speak(cleanForSpeech(prefix + msg.text), language)
+                                                    }
+                                                }
+                                                .testTag("ai_listen_chip")
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (isThisSpeaking) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp,
+                                                    contentDescription = if (isThisSpeaking) "Stop audio" else "Listen aloud",
+                                                    tint = if (isThisSpeaking) HealthEmergency else HealthTealDark,
+                                                    modifier = Modifier.size(14.dp)
+                                                )
+                                                Text(
+                                                    text = when (language) {
+                                                        AppLanguage.TELUGU -> if (isThisSpeaking) "ఆపండి" else "వినండి"
+                                                        AppLanguage.HINDI -> if (isThisSpeaking) "रोकें" else "सुनें"
+                                                        AppLanguage.ENGLISH -> if (isThisSpeaking) "Stop" else "Listen"
+                                                    },
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (isThisSpeaking) HealthEmergency else HealthTealDark
+                                                )
+                                            }
+                                        }
+                                    }
 
                                     if (msg.triageAssessment?.shouldShowSosActions == true) {
                                         val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -697,4 +862,14 @@ private fun formatBoldMarkdown(raw: String): AnnotatedString = buildAnnotatedStr
     if (cursor < raw.length) {
         append(raw.substring(cursor))
     }
+}
+
+private fun cleanForSpeech(raw: String): String {
+    return raw
+        .replace("**", "")
+        .replace("`", "")
+        .replace("•", ". ")
+        .replace(Regex("[🚨🐍🔥💡⏰🏥⚡🌐📍🕐📞⭐]"), "")
+        .replace(Regex("\\s+"), " ")
+        .trim()
 }

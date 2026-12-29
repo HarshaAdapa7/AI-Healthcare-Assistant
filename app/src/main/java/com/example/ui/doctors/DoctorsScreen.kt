@@ -153,8 +153,7 @@ fun DoctorsScreen(viewModel: AppViewModel) {
     }
 
     // Book Appointment Dialog
-    if (bookingDoctor != null) {
-        val doc = bookingDoctor!!
+    bookingDoctor?.let { doc ->
         AlertDialog(
             onDismissRequest = { bookingDoctor = null },
             title = { Text("Book Appointment with ${doc.name}") },

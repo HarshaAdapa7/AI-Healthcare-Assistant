@@ -6,8 +6,10 @@
 ## 2. Selected Problem Statement
 **Problem Statement #1: AI-Powered Smart Healthcare Assistant**
 
-## 3. GitHub Repository Link
-https://github.com/HarshaAdapa7/AI-Healthcare-Assistant
+## 3. GitHub Repository & Live Links
+- **Live Interactive Web Showcase (with playable 2G IVR DTMF demo, 1080p video, screenshots & deck downloads):** https://harshaadapa7.github.io/AI-Healthcare-Assistant/
+- **GitHub Repository:** https://github.com/HarshaAdapa7/AI-Healthcare-Assistant
+- **Live Backend (Supabase Edge Functions, JWT-protected):** https://fxtidozakkhkgpjtlcbd.supabase.co
 
 ## 4. Short Pitch / Tagline (1–2 lines)
 An offline-first, trilingual (**English, తెలుగు, हिंदी**) Android healthcare companion combining live hospital routing, grounded Gemini AI, offline medication safety checks, WHO/ICMR-aligned `108` emergency triage, and a **Rural 2G Keypad AI Call (IVR)** showcase so even citizens without smartphones can book slots and access safe care.
@@ -50,7 +52,7 @@ AarogyaSathi is a production-minded, offline-first Android healthcare assistant 
 - [x] Project presentation — **PPTX**: `submission/AarogyaSathi_NEXRISE_2026_Deck.pptx`
 - [x] Project presentation — **PDF**: `submission/AarogyaSathi_NEXRISE_2026_Deck.pdf`
 - [x] Working prototype (verified `app-debug.apk`, 24.13 MB, 34/34 tests passing, live emulator captures)
-- [ ] Project demonstration video (**Record using `submission/DEMO_VIDEO_SCRIPT.md`** and paste YouTube/Drive link before final submit)
+- [x] Project demonstration video — **MP4**: `submission/AarogyaSathi_NEXRISE_2026_Demo.mp4` (`1920×1080`, 30fps, multi-presenter neural narration + ambient score, 3 team portraits) & full script in `submission/DEMO_VIDEO_SCRIPT.md`
 - [x] Technologies used (listed above)
 
 ## 9. Transparent Disclosures & Open-Source Acknowledgments

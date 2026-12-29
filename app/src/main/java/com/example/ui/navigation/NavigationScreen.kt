@@ -147,7 +147,7 @@ fun NavigationScreen(
                 }
             }
         } else {
-            val route = routeInfo!!
+            val route = routeInfo ?: return@Scaffold
             val selectedOption = route.options.find { it.mode == selectedMode } ?: route.options.first()
             val recommendedOption = route.recommendedOption
 
