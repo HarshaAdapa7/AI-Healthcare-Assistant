@@ -26,13 +26,16 @@ data class AgenticAIResponse(
 )
 
 class AgenticAIEngine(
-    private val toolExecutor: AgenticToolExecutor
+    private val toolExecutor: AgenticToolExecutor,
+    private val supabaseClient: SupabaseClient? = null
 ) {
     private val client = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .writeTimeout(30, TimeUnit.SECONDS)
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(20, TimeUnit.SECONDS)
         .build()
+
+    private val geminiModels = listOf("gemini-3.5-flash-lite", "gemini-3.5-flash")
 
     private val moshi = Moshi.Builder()
         .add(KotlinJsonAdapterFactory())
@@ -61,7 +64,10 @@ class AgenticAIEngine(
         var reasoningChain = mutableListOf<String>()
         var conversationalText = ""
 
-        if (apiKey.isNotBlank() && apiKey != "MY_GEMINI_API_KEY") {
+        val canUseProxy = supabaseClient?.isConfigured() == true && supabaseClient.isSignedIn()
+        val hasDirectKey = apiKey.isNotBlank() && !apiKey.startsWith("MY_")
+
+        if (canUseProxy || hasDirectKey) {
             try {
                 val systemPrompt = buildSystemPrompt(targetLanguage)
                 val userPrompt = """
@@ -88,16 +94,36 @@ class AgenticAIEngine(
                 )
 
                 val jsonBody = requestAdapter.toJson(payload)
-                val request = Request.Builder()
-                    .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent")
-                    .addHeader("x-goog-api-key", apiKey)
-                    .post(jsonBody.toRequestBody("application/json".toMediaType()))
-                    .build()
+                var responseBody = ""
 
-                val response = client.newCall(request).execute()
-                val responseBody = response.body?.string() ?: ""
+                // Prefer authenticated Supabase Edge Function proxy
+                if (canUseProxy) {
+                    val proxyBody = supabaseClient!!.callGeminiProxy(jsonBody).getOrNull()
+                    if (!proxyBody.isNullOrBlank()) {
+                        responseBody = proxyBody
+                    }
+                }
 
-                if (response.isSuccessful) {
+                // Fallback to direct key with model failover
+                if (responseBody.isBlank() && hasDirectKey) {
+                    for (model in geminiModels) {
+                        val request = Request.Builder()
+                            .url("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
+                            .addHeader("x-goog-api-key", apiKey)
+                            .post(jsonBody.toRequestBody("application/json".toMediaType()))
+                            .build()
+                        try {
+                            client.newCall(request).execute().use { response ->
+                                if (response.isSuccessful) {
+                                    responseBody = response.body?.string().orEmpty()
+                                }
+                            }
+                            if (responseBody.isNotBlank()) break
+                        } catch (_: Exception) {}
+                    }
+                }
+
+                if (responseBody.isNotBlank()) {
                     val parsed = responseAdapter.fromJson(responseBody)
                     val reply = parsed?.candidates?.firstOrNull()?.content?.parts?.firstOrNull()?.text ?: ""
                     val extractedJson = extractJsonBlock(reply)

@@ -89,18 +89,18 @@ class AdherenceAndAgentTest {
     }
 
     @Test
-    fun geminiOffline_snakeBiteAndBurnWorkInAllLanguages() = runTest {
+    fun geminiOffline_snakeBiteAndBurnWorkInAllLanguages() {
         val client = GeminiApiClient()
 
-        val enSnake = client.generateHealthcareResponse("snake bite first aid", emptyList(), 0.0, 0.0, AppLanguage.ENGLISH)
-        val hiSnake = client.generateHealthcareResponse("सांप काटने पर क्या करें", emptyList(), 0.0, 0.0, AppLanguage.HINDI)
-        val teSnake = client.generateHealthcareResponse("పాము కాటు ప్రథమ చికిత్స", emptyList(), 0.0, 0.0, AppLanguage.TELUGU)
+        val enSnake = client.getOfflineSmartResponse("snake bite first aid", emptyList(), AppLanguage.ENGLISH)
+        val hiSnake = client.getOfflineSmartResponse("सांप काटने पर क्या करें", emptyList(), AppLanguage.HINDI)
+        val teSnake = client.getOfflineSmartResponse("పాము కాటు ప్రథమ చికిత్స", emptyList(), AppLanguage.TELUGU)
 
         assertTrue(enSnake.contains("Snake Bite", ignoreCase = true))
         assertTrue(hiSnake.contains("सांप"))
         assertTrue(teSnake.contains("పాము"))
 
-        val enBurn = client.generateHealthcareResponse("minor burn", emptyList(), 0.0, 0.0, AppLanguage.ENGLISH)
+        val enBurn = client.getOfflineSmartResponse("minor burn", emptyList(), AppLanguage.ENGLISH)
         assertTrue(enBurn.contains("Cool Water", ignoreCase = true))
     }
 

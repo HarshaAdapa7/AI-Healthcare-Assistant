@@ -36,3 +36,14 @@
 - Added Edge Functions `supabase/functions/caregiver-alert/index.ts` and `supabase/functions/triage-audit/index.ts`.
 - Live emulator audit fixes: hid floating SOS FAB on `MainTab.ASSISTANT` so it never blocks the chat Send button, fixed `"Remainders"` → `"Reminders"`, and `"Personalized Health Ai"` → `"Personalized Health AI"`.
 - Added `ClinicalSafetyEnginesTest.kt` (6 tests); **23/23 tests passing**, verified APK build and live emulator launch.
+
+## Iteration 4 — Live APIs & Deployed Edge Functions (2026-12-29)
+- Verified `.env` keys safely (never printed or committed): `GEMINI_API_KEY`, `GOOGLE_MAPS_API_KEY`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY` all populated in `BuildConfig` and `AndroidManifest.xml` (`com.google.android.geo.API_KEY`).
+- Probed live upstream APIs and resolved two breaking deprecations:
+  - `gemini-2.5-flash` returned `404` for new users and `googleSearch` tool on `gemini-3.5-flash-lite` returned `429` quota exhaustion on free tier → updated client & proxy to `gemini-3.5-flash-lite` primary with `gemini-3.5-flash` failover and removed mandatory `googleSearch` tool call.
+  - Legacy Google Places & Directions returned `LegacyApiNotActivatedMapError` → migrated `PlacesApi.kt`, `PlacesModels.kt`, `HospitalRepository.kt` to **Places API (New)** (`v1/places:searchNearby`), and `RoutesApi.kt`, `RoutesModels.kt`, `RoutesRepository.kt` to **Routes API (New)** (`directions/v2:computeRoutes`) with `TRAFFIC_AWARE` ETA and encoded polyline decoding (`GoogleMapsApiHelper`).
+- Deployed all 3 JWT-verified Supabase Edge Functions (`verify_jwt: true`, `ACTIVE`) to `fxtidozakkhkgpjtlcbd`: `gemini-proxy`, `caregiver-alert`, `triage-audit`. Verified all 3 return `HTTP 401` on unauthenticated calls and `get_advisors(type="security")` reports `0` lints.
+- Wired `GeminiApiClient` & `AgenticAIEngine` to prefer authenticated `gemini-proxy` Edge Function (with direct key + offline fallbacks) and wired non-blocking `triage-audit` (non-PHI) & `caregiver-alert` calls in `AppViewModel.kt`.
+- Fixed leftover Telugu `"హెల్త్‌అసిస్ట్"` string in `GeminiApiClient.kt` → `"AarogyaSathi"`.
+- Added `GoogleMapsApiHelperTest.kt` (4 tests) and made `getOfflineSmartResponse()` `internal` for deterministic CI-safe offline testing.
+- Verified **28/28 tests passing**, APK **23.93 MB**, and live emulator verification in Visakhapatnam (`17.7214, 83.3150`): 15 live hospitals, real traffic-aware route distances, and live Gemini pediatric recommendations grounded in real phone numbers & ratings.

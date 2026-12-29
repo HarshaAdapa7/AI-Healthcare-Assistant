@@ -5,13 +5,22 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const GEMINI_MODEL = "gemini-3.5-flash";
+const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
 
 Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: CORS_HEADERS });
+  }
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
       status: 405,
-      headers: { "Content-Type": "application/json" },
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
     });
   }
 
@@ -20,7 +29,7 @@ Deno.serve(async (req: Request) => {
   if (!authHeader?.startsWith("Bearer ")) {
     return new Response(JSON.stringify({ error: "Missing Authorization Bearer token" }), {
       status: 401,
-      headers: { "Content-Type": "application/json" },
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
     });
   }
 
@@ -31,7 +40,7 @@ Deno.serve(async (req: Request) => {
   if (!geminiApiKey) {
     return new Response(JSON.stringify({ error: "Server GEMINI_API_KEY secret is not configured" }), {
       status: 500,
-      headers: { "Content-Type": "application/json" },
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
     });
   }
 
@@ -43,26 +52,40 @@ Deno.serve(async (req: Request) => {
   if (userError || !userData?.user) {
     return new Response(JSON.stringify({ error: "Unauthorized session" }), {
       status: 401,
-      headers: { "Content-Type": "application/json" },
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
     });
   }
 
   const payload = await req.text();
-  const upstream = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": geminiApiKey,
-      },
-      body: payload,
-    },
-  );
+  let lastStatus = 502;
+  let lastText = JSON.stringify({ error: "Upstream Gemini request failed" });
 
-  const responseText = await upstream.text();
-  return new Response(responseText, {
-    status: upstream.status,
-    headers: { "Content-Type": "application/json" },
+  for (const model of GEMINI_MODELS) {
+    const upstream = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": geminiApiKey,
+        },
+        body: payload,
+      },
+    );
+
+    const responseText = await upstream.text();
+    if (upstream.ok || ![404, 429, 500, 503, 504].includes(upstream.status)) {
+      return new Response(responseText, {
+        status: upstream.status,
+        headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+      });
+    }
+    lastStatus = upstream.status;
+    lastText = responseText;
+  }
+
+  return new Response(lastText, {
+    status: lastStatus,
+    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
   });
 });

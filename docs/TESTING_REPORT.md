@@ -1,5 +1,25 @@
 # Testing Report
 
+## Iteration 4 (Live APIs & Edge Functions) Verified Results
+| Suite / Check | Result | Evidence |
+|---|---|---|
+| `com.example.AdherenceAndAgentTest` | PASS | 6/6 tests, 0 failures, 0 errors |
+| `com.example.ClinicalSafetyEnginesTest` | PASS | 6/6 tests, 0 failures, 0 errors |
+| `com.example.GoogleMapsApiHelperTest` | PASS | 4/4 tests, 0 failures, 0 errors |
+| `com.example.SupabaseSyncMergeHelperTest` | PASS | 4/4 tests, 0 failures, 0 errors |
+| `com.example.ExampleUnitTest` | PASS | 6/6 tests, 0 failures, 0 errors |
+| `com.example.ExampleRobolectricTest` | PASS | 1/1 test, 0 failures, 0 errors |
+| `com.example.GreetingScreenshotTest` | PASS | 1/1 test, 0 failures, 0 errors |
+| Total Automated Tests | **28/28 PASS** | 0 failures, 0 errors |
+| `:app:assembleDebug` | PASS | `app-debug.apk` (23.93 MB), `BUILD SUCCESSFUL in 26s` |
+| `BuildConfig` & Manifest secret injection | PASS | `GEMINI_API_KEY`, `GOOGLE_MAPS_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GEO_API_KEY_MANIFEST` all populated |
+| Live Edge Function auth enforcement | PASS | `gemini-proxy`, `triage-audit`, `caregiver-alert` all `ACTIVE` (`verify_jwt: true`), all returned `HTTP 401` unauthenticated |
+| Supabase security advisor (`fxtidozakkhkgpjtlcbd`) | PASS | `0` lints across 8 RLS-enabled tables |
+| Live Places API (New) on emulator | PASS | `Loaded 15 live hospitals via Places API (New)` in Ram Nagar, Visakhapatnam (`Lotus Hospitals`, `Rainbow Children's Hospital`, etc.) |
+| Live Routes API (New) on emulator | PASS | Real traffic-aware route distances: Car `0.5 km / 3 min`, Two-Wheeler `0.5 km / 2 min`, Walk `0.2 km / 3 min` |
+| Live Gemini 3.5 Flash Lite on emulator | PASS | Returned accurate Vizag pediatric hospital recommendations grounded in real phone numbers & ratings |
+| Minor visual polish noted | OPEN | `**bold**` Markdown asterisks shown verbatim in AI chat bubbles; `"RECOMMEN\nDED"` badge wraps in Route screen; SOS FAB overlaps `10km` chip at Home scroll y=0 |
+
 ## Iteration 0 Verified Results
 | Suite / Check | Result | Evidence |
 |---|---|---|

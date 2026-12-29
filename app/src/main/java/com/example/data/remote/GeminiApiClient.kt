@@ -62,11 +62,13 @@ data class GeminiError(
     @Json(name = "code") val code: Int? = null
 )
 
-class GeminiApiClient {
+class GeminiApiClient(
+    private val supabaseClient: SupabaseClient? = null
+) {
     private val client = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .writeTimeout(30, TimeUnit.SECONDS)
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(20, TimeUnit.SECONDS)
         .build()
 
     private val moshi = Moshi.Builder()
@@ -75,6 +77,8 @@ class GeminiApiClient {
 
     private val requestAdapter = moshi.adapter(GeminiGenerateRequest::class.java)
     private val responseAdapter = moshi.adapter(GeminiGenerateResponse::class.java)
+
+    private val geminiModels = listOf("gemini-3.5-flash-lite", "gemini-3.5-flash")
 
     suspend fun generateHealthcareResponse(
         userPrompt: String,
@@ -118,53 +122,75 @@ class GeminiApiClient {
             $hospitalsSummary
         """.trimIndent()
 
-        if (apiKey.isBlank() || apiKey == "MY_GEMINI_API_KEY") {
-            // Intelligent offline / fallback responses based on language and actual hospital data
+        val canUseProxy = supabaseClient?.isConfigured() == true && supabaseClient.isSignedIn()
+        val hasDirectKey = apiKey.isNotBlank() && !apiKey.startsWith("MY_")
+
+        if (!canUseProxy && !hasDirectKey) {
             return@withContext getOfflineSmartResponse(userPrompt, nearbyHospitals, language)
         }
 
-        try {
-            val reqPayload = GeminiGenerateRequest(
-                contents = listOf(
-                    GeminiContent(
-                        role = "user",
-                        parts = listOf(GeminiPart(text = userPrompt))
-                    )
-                ),
-                systemInstruction = GeminiContent(
-                    parts = listOf(GeminiPart(text = systemPrompt))
-                ),
-                generationConfig = GeminiGenConfig(temperature = 0.3f, maxOutputTokens = 600),
-                tools = listOf(GeminiTool())
-            )
+        val reqPayload = GeminiGenerateRequest(
+            contents = listOf(
+                GeminiContent(
+                    role = "user",
+                    parts = listOf(GeminiPart(text = userPrompt))
+                )
+            ),
+            systemInstruction = GeminiContent(
+                parts = listOf(GeminiPart(text = systemPrompt))
+            ),
+            generationConfig = GeminiGenConfig(temperature = 0.3f, maxOutputTokens = 600)
+        )
+        val jsonBody = requestAdapter.toJson(reqPayload)
 
-            val jsonBody = requestAdapter.toJson(reqPayload)
-            val request = Request.Builder()
-                .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent")
-                .addHeader("x-goog-api-key", apiKey)
-                .post(jsonBody.toRequestBody("application/json".toMediaType()))
-                .build()
-
-            val response = client.newCall(request).execute()
-            val responseBody = response.body?.string() ?: ""
-            
-            if (!response.isSuccessful) {
-                return@withContext getOfflineSmartResponse(userPrompt, nearbyHospitals, language)
+        // 1. Prefer authenticated Supabase Edge Function proxy (keeps GEMINI_API_KEY server-side)
+        if (canUseProxy) {
+            try {
+                val proxyRes = supabaseClient!!.callGeminiProxy(jsonBody)
+                val body = proxyRes.getOrNull()
+                if (!body.isNullOrBlank()) {
+                    val parsed = responseAdapter.fromJson(body)
+                    val responseText = parsed?.candidates?.firstOrNull()?.content?.parts?.firstOrNull()?.text
+                    if (!responseText.isNullOrBlank()) {
+                        return@withContext responseText.trim()
+                    }
+                }
+            } catch (_: Exception) {
+                // Fall through cleanly to direct debug key or offline engine
             }
-
-            val parsed = responseAdapter.fromJson(responseBody)
-            val responseText = parsed?.candidates?.firstOrNull()?.content?.parts?.firstOrNull()?.text
-            if (!responseText.isNullOrBlank()) {
-                responseText.trim()
-            } else {
-                getOfflineSmartResponse(userPrompt, nearbyHospitals, language)
-            }
-        } catch (e: Exception) {
-            getOfflineSmartResponse(userPrompt, nearbyHospitals, language)
         }
+
+        // 2. Direct Gemini fallback (used when signed out in local/debug builds)
+        if (hasDirectKey) {
+            for (model in geminiModels) {
+                try {
+                    val request = Request.Builder()
+                        .url("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
+                        .addHeader("x-goog-api-key", apiKey)
+                        .post(jsonBody.toRequestBody("application/json".toMediaType()))
+                        .build()
+
+                    client.newCall(request).execute().use { response ->
+                        val responseBody = response.body?.string().orEmpty()
+                        if (response.isSuccessful) {
+                            val parsed = responseAdapter.fromJson(responseBody)
+                            val responseText = parsed?.candidates?.firstOrNull()?.content?.parts?.firstOrNull()?.text
+                            if (!responseText.isNullOrBlank()) {
+                                return@withContext responseText.trim()
+                            }
+                        }
+                    }
+                } catch (_: Exception) {
+                    // Try next model or offline fallback
+                }
+            }
+        }
+
+        // 3. Always-available offline multilingual healthcare engine
+        getOfflineSmartResponse(userPrompt, nearbyHospitals, language)
     }
 
-    private fun getOfflineSmartResponse(
+    internal fun getOfflineSmartResponse(
         prompt: String,
         hospitals: List<Hospital>,
         language: AppLanguage
@@ -228,7 +254,7 @@ class GeminiApiClient {
                         }
                     }
                     else -> {
-                        "హలో! నేను మీ హెల్త్‌అసిస్ట్ సహాయకుడిని. మీకు సమీపంలో ఉన్న ఆసుపత్రులు, ప్రభుత్వ/ప్రైవేట్ క్లినిక్‌లు, ప్రయాణ సమయం లేదా అత్యవసర సేవల గురించి నన్ను అడగవచ్చు."
+                        "హలో! నేను మీ AarogyaSathi సహాయకుడిని. మీకు సమీపంలో ఉన్న ఆసుపత్రులు, ప్రభుత్వ/ప్రైవేట్ క్లినిక్‌లు, ప్రయాణ సమయం లేదా అత్యవసర సేవల గురించి నన్ను అడగవచ్చు."
                     }
                 }
             }

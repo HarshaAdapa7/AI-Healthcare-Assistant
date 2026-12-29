@@ -10,7 +10,7 @@
 7. **Git hygiene**: `.env`, `local.properties`, and `debug.keystore` confirmed excluded by `.gitignore`.
 
 ## Remaining Security Risks (Prioritized)
-1. **High — Client-side Gemini API key exposure**: `supabase/functions/gemini-proxy/index.ts` is ready; deploy it with `GEMINI_API_KEY` secret and switch `GeminiApiClient`/`AgenticAIEngine` to call the proxy before public release.
+1. **Medium — Server-side `GEMINI_API_KEY` secret in Supabase**: All 3 Edge Functions (`gemini-proxy`, `caregiver-alert`, `triage-audit`) are deployed with `verify_jwt: true` and return `HTTP 401` unauthenticated; the client prefers `gemini-proxy` when signed in. Before shipping a public release APK, save `GEMINI_API_KEY` in Supabase Edge Function Secrets and remove `GEMINI_API_KEY` from release `BuildConfig`.
 2. **High — Unencrypted local Room/JSON PHI**: `medical_reports/*.json` and `healthassist_database.db` are now excluded from unencrypted cloud auto-backup (`backup_rules.xml` + `data_extraction_rules.xml`), but remain unencrypted inside app-private storage (consider SQLCipher for strict compliance).
 3. **Resolved (Iter 2) — In-memory Supabase Auth session**: Replaced with Android Keystore AES-256-GCM encrypted `SecureSessionStore.kt` + automatic token refresh.
 4. **Resolved (Iter 2) — Unencrypted cloud auto-backup**: Hardened `backup_rules.xml` and `data_extraction_rules.xml` to exclude PHI databases, scanned reports, and session prefs.

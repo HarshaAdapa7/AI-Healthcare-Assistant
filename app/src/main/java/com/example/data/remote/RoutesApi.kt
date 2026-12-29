@@ -1,15 +1,15 @@
 package com.example.data.remote
 
-import retrofit2.http.GET
-import retrofit2.http.Query
+import retrofit2.http.Body
+import retrofit2.http.Header
+import retrofit2.http.POST
 
 interface RoutesApiService {
-    @GET("maps/api/directions/json")
-    suspend fun getDirections(
-        @Query("origin") origin: String, // "lat,lng"
-        @Query("destination") destination: String, // "lat,lng"
-        @Query("mode") mode: String, // "driving", "bicycling", "walking"
-        @Query("departure_time") departureTime: String = "now",
-        @Query("key") apiKey: String
-    ): DirectionsResponse
+    @POST("directions/v2:computeRoutes")
+    suspend fun computeRoutes(
+        @Header("X-Goog-Api-Key") apiKey: String,
+        @Header("X-Goog-FieldMask") fieldMask: String =
+            "routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline",
+        @Body body: ComputeRoutesRequest
+    ): ComputeRoutesResponse
 }

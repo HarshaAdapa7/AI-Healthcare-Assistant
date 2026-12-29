@@ -1,14 +1,13 @@
-# Next Iteration Plan (Iteration 3)
+# Next Iteration Plan
 
-After Iteration 2 passed 17/17 tests, build, and live emulator cold start, the highest-leverage improvements for **Iteration 3** are:
-
-1. **Deploy `gemini-proxy` Edge Function & Wire Client**
-   - Deploy `supabase/functions/gemini-proxy/index.ts` via Supabase MCP/CLI (once `GEMINI_API_KEY` secret is provided) and update `GeminiApiClient` / `AgenticAIEngine` to call it with the user's Supabase JWT.
-2. **Real On-Device Prescription OCR**
-   - Replace stub `AppViewModel.uploadPrescriptionDocument()` with ML Kit Text Recognition (`com.google.mlkit:text-recognition`) extracting medicine names, dosages, and dates directly on-device before saving to Room + Supabase.
-3. **Caregiver Missed-Dose Push Notifications**
-   - Supabase Edge Function + cron/FCM alert sending real-time notifications to a linked caregiver account when a chronic-care dose goes unacknowledged past the grace window.
-4. **Release Hardening & APK Size Optimization**
-   - Enable `isMinifyEnabled = true` and `isShrinkResources = true` for `release`, test with ProGuard keep rules, and consider migrating `AppDatabase` schema export (`exportSchema = true`) for explicit versioned migrations.
-5. **Live Google Places / Routes Integration**
-   - Wire `HospitalRepository.placesApi` and `RoutesRepository.routesApi` with graceful fallback to `VerifiedHealthcareData` once `GOOGLE_MAPS_API_KEY` is provided in `.env`.
+## Immediate Actions
+1. **Store `GEMINI_API_KEY` in Supabase Edge Function Secrets** (project `fxtidozakkhkgpjtlcbd`) so signed-in users execute all Gemini calls server-side via `gemini-proxy` with zero key exposure in release APKs.
+2. **Visual Polish (Quick Win)**:
+   - Render or strip Markdown `**bold**` formatting cleanly inside `AssistantScreen.kt` chat bubbles.
+   - Fix `"RECOMMEN\nDED"` badge wrap next to `"Intelligent Transport Recommendation"` in `NavigationScreen.kt`.
+   - Adjust Home screen bottom padding or hide floating SOS FAB near the `10km` filter chip.
+3. **Real Prescription OCR**: Replace hardcoded stub in `AppViewModel.uploadPrescriptionDocument()` with ML Kit Text Recognition / Gemini Vision (via `gemini-proxy`).
+4. **NEXRISE 2026 Final Submission Package**:
+   - Slide deck (PPT/PDF) matching judging rubric (Innovation 30%, Tech 25%, Impact 20%, Scalability 15%, Demo 10%).
+   - 3-minute live demo video script showcasing Vizag Places (New), Routes (New), Gemini 3.5 Flash Lite, Emergency Triage (`Call 108`), Medication Safety Shield, and trilingual EN/TE/HI support.
+   - Final submission write-up & verified GitHub repository link.

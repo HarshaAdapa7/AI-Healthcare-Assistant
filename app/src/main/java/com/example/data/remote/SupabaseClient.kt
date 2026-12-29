@@ -665,4 +665,99 @@ class SupabaseClient(
             }
         }
     }
+
+    suspend fun callGeminiProxy(jsonBody: String): Result<String> = withContext(Dispatchers.IO) {
+        if (!isConfigured() || !isSignedIn()) {
+            return@withContext Result.failure(IllegalStateException("Supabase auth session required for gemini-proxy"))
+        }
+        val refresh = refreshSessionIfNeeded()
+        if (refresh.isFailure) {
+            return@withContext Result.failure(refresh.exceptionOrNull() ?: IllegalStateException("Session expired"))
+        }
+        try {
+            val request = baseRequestBuilder("${getSupabaseUrl()}/functions/v1/gemini-proxy")
+                .addHeader("Content-Type", "application/json")
+                .post(jsonBody.toRequestBody(jsonMediaType))
+                .build()
+            client.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (response.isSuccessful) {
+                    Result.success(body)
+                } else {
+                    Result.failure(IllegalStateException("gemini-proxy HTTP ${response.code}: $body"))
+                }
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Records anonymous non-PHI triage urgency telemetry via Edge Function.
+     * Never sends raw symptom text or diagnoses.
+     */
+    suspend fun logTriageAudit(
+        triageLevel: String,
+        languageCode: String,
+        redFlagCount: Int
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        if (!isConfigured() || !isSignedIn()) {
+            return@withContext Result.failure(IllegalStateException("Not signed in"))
+        }
+        val refresh = refreshSessionIfNeeded()
+        if (refresh.isFailure) return@withContext Result.success(Unit)
+        try {
+            val payload = JSONObject().apply {
+                put("triage_level", triageLevel)
+                put("language_code", languageCode.take(5))
+                put("red_flag_count", redFlagCount.coerceAtLeast(0))
+            }
+            val request = baseRequestBuilder("${getSupabaseUrl()}/functions/v1/triage-audit")
+                .addHeader("Content-Type", "application/json")
+                .post(payload.toString().toRequestBody(jsonMediaType))
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (response.isSuccessful) Result.success(Unit)
+                else Result.failure(IllegalStateException("triage-audit HTTP ${response.code}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Records missed-dose escalation alert via Edge Function (and optional server webhook relay).
+     */
+    suspend fun recordCaregiverAlert(
+        caregiverPhone: String,
+        patientName: String,
+        missedCount: Int,
+        compliancePercent: Int,
+        message: String
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        if (!isConfigured() || !isSignedIn()) {
+            return@withContext Result.failure(IllegalStateException("Not signed in"))
+        }
+        val refresh = refreshSessionIfNeeded()
+        if (refresh.isFailure) return@withContext Result.success(Unit)
+        try {
+            val payload = JSONObject().apply {
+                put("caregiver_phone", caregiverPhone)
+                put("patient_name", patientName.ifBlank { "Patient" })
+                put("missed_count", missedCount.coerceAtLeast(0))
+                put("compliance_percent", compliancePercent.coerceIn(0, 100))
+                put("message", message)
+            }
+            val request = baseRequestBuilder("${getSupabaseUrl()}/functions/v1/caregiver-alert")
+                .addHeader("Content-Type", "application/json")
+                .post(payload.toString().toRequestBody(jsonMediaType))
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (response.isSuccessful) Result.success(Unit)
+                else Result.failure(IllegalStateException("caregiver-alert HTTP ${response.code}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }

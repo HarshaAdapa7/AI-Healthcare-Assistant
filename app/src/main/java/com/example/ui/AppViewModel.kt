@@ -48,7 +48,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = AppDatabase.getInstance(application)
     private val prefsManager = PreferencesManager(application)
-    private val geminiClient = GeminiApiClient()
+    private val secureSessionStore = com.example.data.local.SecureSessionStore(application)
+    val supabaseClient = com.example.data.remote.SupabaseClient(prefsManager, secureSessionStore)
+    private val geminiClient = GeminiApiClient(supabaseClient)
     val reminderScheduler = ReminderScheduler(application)
     val toolExecutor = ToolExecutor(application, db, reminderScheduler)
     val localAiAgent = OnDeviceHealthcareAgent()
@@ -162,9 +164,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // SIM Card, Profile & Supabase Client Management
-    private val secureSessionStore = com.example.data.local.SecureSessionStore(application)
-    val supabaseClient = com.example.data.remote.SupabaseClient(prefsManager, secureSessionStore)
+    // SIM Card & Profile Management
     val simCardManager = SimCardManager(application, prefsManager)
     val medicalReportsRepository = MedicalReportsRepository(application, db, prefsManager, simCardManager, supabaseClient)
 
@@ -685,6 +685,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val triage = EmergencyTriageEngine.assess(userText, lang)
             val medSummary = consolidatedReport.value?.aiMedicalAssistantContextSummary
 
+            // Non-blocking anonymous triage telemetry (never stores raw symptom text or PHI)
+            if (triage != null && supabaseClient.isSignedIn()) {
+                viewModelScope.launch {
+                    supabaseClient.logTriageAudit(
+                        triageLevel = triage.level.name,
+                        languageCode = lang.code,
+                        redFlagCount = triage.matchedRedFlags.size
+                    )
+                }
+            }
+
             // Immediate safety-first escalation for critical/urgent red flags
             if (triage != null && triage.shouldShowSosActions) {
                 val nearestEmergency = hospitalRepository.hospitals.value
@@ -905,6 +916,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun sendCaregiverCheckInSms(context: Context, message: String) {
         val phone = prefsManager.getEmergencyContactPhone()
+        if (supabaseClient.isSignedIn() && phone.isNotBlank()) {
+            val summary = com.example.reminder.AdherenceCalculator.calculate(allReminders.value)
+            val patientName = prefsManager.getUserProfileName().ifBlank { "Patient" }
+            viewModelScope.launch {
+                supabaseClient.recordCaregiverAlert(
+                    caregiverPhone = phone,
+                    patientName = patientName,
+                    missedCount = summary.missedCount,
+                    compliancePercent = summary.compliancePercent,
+                    message = message
+                )
+            }
+        }
         val intent = Intent(Intent.ACTION_SENDTO).apply {
             data = Uri.parse("smsto:${Uri.encode(phone)}")
             putExtra("sms_body", message)
@@ -1051,7 +1075,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         simCardManager = simCardManager
     )
 
-    val agenticAiEngine = com.example.ai.agent.AgenticAIEngine(agenticToolExecutor)
+    val agenticAiEngine = com.example.ai.agent.AgenticAIEngine(agenticToolExecutor, supabaseClient)
     val speechManager = com.example.ai.agent.SpeechManager(application, viewModelScope)
 
     val currentLanguage: StateFlow<AppLanguage> = prefsManager.languageFlow
