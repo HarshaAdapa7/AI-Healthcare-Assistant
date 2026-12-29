@@ -330,6 +330,92 @@ fun HomeScreen(
                         }
                     }
                 }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Rural Keypad Phone AI Call (Gramin IVR) Showcase Banner
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { viewModel.navigateToSubScreen(com.example.ui.SubScreen.RURAL_IVR) }
+                        .testTag("home_rural_ivr_card"),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        HealthTeal.copy(alpha = 0.45f)
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(HealthTeal.copy(alpha = 0.14f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Dialpad,
+                                contentDescription = "Rural Keypad AI Call",
+                                tint = HealthTealDark,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = when (language) {
+                                        AppLanguage.TELUGU -> "గ్రామీణ కీప్యాడ్ AI కాల్"
+                                        AppLanguage.HINDI -> "ग्रामीण कीपैड AI कॉल"
+                                        AppLanguage.ENGLISH -> "Rural Keypad AI Call"
+                                    },
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Surface(
+                                    color = HealthTeal.copy(alpha = 0.14f),
+                                    shape = RoundedCornerShape(6.dp)
+                                ) {
+                                    Text(
+                                        text = "IVR DEMO",
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 9.sp
+                                        ),
+                                        color = HealthTealDark,
+                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = when (language) {
+                                    AppLanguage.TELUGU -> "ఇంటర్నెట్ లేకుండా 2G ఫోన్‌లో స్లాట్ బుకింగ్"
+                                    AppLanguage.HINDI -> "बिना इंटरनेट 2G फोन कॉल से स्लॉट बुकिंग"
+                                    AppLanguage.ENGLISH -> "Book slots via 2G phone call • EN / TE / HI"
+                                },
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        Icon(
+                            imageVector = Icons.Default.Call,
+                            contentDescription = "Launch IVR Call Showcase",
+                            tint = Color(0xFF10B981),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
             }
 
             item {

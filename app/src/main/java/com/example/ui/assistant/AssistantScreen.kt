@@ -21,7 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ai.IntentType
@@ -405,7 +409,7 @@ fun AssistantScreen(
                                     }
 
                                     Text(
-                                        text = msg.text,
+                                        text = remember(msg.text) { formatBoldMarkdown(msg.text) },
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = if (isUser) Color.White else MaterialTheme.colorScheme.onSurface,
                                         lineHeight = 22.sp
@@ -675,5 +679,22 @@ fun StructuredProposalCard(
                 }
             }
         }
+    }
+}
+
+private fun formatBoldMarkdown(raw: String): AnnotatedString = buildAnnotatedString {
+    val regex = Regex("\\*\\*(.+?)\\*\\*")
+    var cursor = 0
+    for (match in regex.findAll(raw)) {
+        if (match.range.first > cursor) {
+            append(raw.substring(cursor, match.range.first))
+        }
+        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+            append(match.groupValues[1])
+        }
+        cursor = match.range.last + 1
+    }
+    if (cursor < raw.length) {
+        append(raw.substring(cursor))
     }
 }

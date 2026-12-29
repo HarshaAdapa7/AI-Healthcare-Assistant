@@ -1,5 +1,14 @@
 # Testing Report
 
+## Iteration 5 (Gramin AI Keypad Call / Rural IVR Showcase) Verified Results
+| Suite / Check | Result | Evidence |
+|---|---|---|
+| `com.example.RuralIvrEngineTest` | PASS | 6/6 tests, 0 failures, 0 errors |
+| All other 7 suites | PASS | 28/28 tests, 0 failures, 0 errors |
+| Total Automated Tests | **34/34 PASS** | 0 failures, 0 errors |
+| `:app:assembleDebug` | PASS | `app-debug.apk` (24.13 MB), `BUILD SUCCESSFUL in 20s` |
+| Live emulator E2E (`ArogyaSathi_API36`) | PASS | Home card → Call AI → `1` (Book Slot) → `2` (Pediatrics) → `1` (09:30 AM) saved real appointment (`Token AS-2674`, `Lotus Hospitals For Women And Children \| Visakhapatnam`) with 2G SMS receipt; `9` switched live to Telugu (`తెలుగు`); 0 crashes |
+
 ## Iteration 4 (Live APIs & Edge Functions) Verified Results
 | Suite / Check | Result | Evidence |
 |---|---|---|

@@ -46,6 +46,7 @@ import com.example.ui.emergency.EmergencyScreen
 import com.example.ui.firstaid.FirstAidScreen
 import com.example.ui.home.HomeScreen
 import com.example.ui.hospital.HospitalDetailScreen
+import com.example.ui.ivr.RuralIvrScreen
 import com.example.ui.language.LanguageSelectionScreen
 import com.example.ui.map.MapScreen
 import com.example.ui.medication.MedicationScreen
@@ -196,6 +197,12 @@ fun MainAppContent(viewModel: AppViewModel) {
             }
             SubScreen.NOTIFICATIONS -> {
                 NotificationsScreen(
+                    viewModel = viewModel,
+                    onBackClick = { viewModel.navigateToSubScreen(null) }
+                )
+            }
+            SubScreen.RURAL_IVR -> {
+                RuralIvrScreen(
                     viewModel = viewModel,
                     onBackClick = { viewModel.navigateToSubScreen(null) }
                 )

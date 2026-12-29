@@ -47,3 +47,9 @@
 - Fixed leftover Telugu `"హెల్త్‌అసిస్ట్"` string in `GeminiApiClient.kt` → `"AarogyaSathi"`.
 - Added `GoogleMapsApiHelperTest.kt` (4 tests) and made `getOfflineSmartResponse()` `internal` for deterministic CI-safe offline testing.
 - Verified **28/28 tests passing**, APK **23.93 MB**, and live emulator verification in Visakhapatnam (`17.7214, 83.3150`): 15 live hospitals, real traffic-aware route distances, and live Gemini pediatric recommendations grounded in real phone numbers & ratings.
+
+## Iteration 5 — Gramin AI Keypad Call (Rural 2G IVR Showcase) (2026-12-29)
+- Built `RuralIvrEngine.kt`: pure Kotlin trilingual (`EN` / `తెలుగు` / `हिंदी`) DTMF + natural voice IVR state machine with automated appointment slot booking (`AS-XXXX` token), active medication readout & daily reminder creation, nearest government/emergency hospital lookup, non-diagnostic `108` emergency escalation, upcoming appointment/checkup booking, global `*` menu, `9` language cycling, `0` repeat, `#` end call, and 2G SMS receipt generator.
+- Built `RuralIvrScreen.kt`: authentic dark telecom call showcase UI (`1800-108-7284` — explicitly labeled **Showcase Simulator**, zero false PSTN claims) with live call timer, pulsing AI speaking ring, audible `ToneGenerator` DTMF tones, real `SpeechManager` EN/TE/HI TTS & voice mic input, dynamic menu chips, live transcript, and shareable 2G SMS receipt preview.
+- Added Home banner (`Rural Keypad AI Call • IVR DEMO`) right below `"Talk to agent"` in `HomeScreen.kt` and wired `SubScreen.RURAL_IVR` in `AppViewModel.kt` / `MainActivity.kt` so all bookings & reminders persist to real Room DB and schedule real alarms.
+- Added `RuralIvrEngineTest.kt` (6 tests). Verified **34/34 tests passing** across 8 suites, APK **24.13 MB**, and live emulator end-to-end flow (`ivr_booked_live.png`, `ivr_telugu_live.png`) with 0 crashes. (No cloud deployments or git push performed — waiting for user review.)

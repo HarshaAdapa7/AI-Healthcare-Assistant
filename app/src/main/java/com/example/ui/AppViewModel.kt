@@ -36,7 +36,8 @@ enum class SubScreen {
     YOUR_REPORTS,
     SETTINGS,
     DOCTOR_PORTAL,
-    NOTIFICATIONS
+    NOTIFICATIONS,
+    RURAL_IVR
 }
 
 enum class AssistantMode {

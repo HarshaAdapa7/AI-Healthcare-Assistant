@@ -229,7 +229,10 @@ fun NavigationScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        modifier = Modifier.weight(1f).padding(end = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
                                         Icon(
                                             imageVector = Icons.Default.Lightbulb,
                                             contentDescription = null,
@@ -241,11 +244,12 @@ fun NavigationScreen(
                                             text = when (language) {
                                                 AppLanguage.TELUGU -> "స్మార్ట్ ప్రయాణ సలహా"
                                                 AppLanguage.HINDI -> "स्मार्ट परिवहन सुझाव"
-                                                AppLanguage.ENGLISH -> "Intelligent Transport Recommendation"
+                                                AppLanguage.ENGLISH -> "Smart Route Recommendation"
                                             },
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = HealthOnTealContainer
+                                            color = HealthOnTealContainer,
+                                            maxLines = 1
                                         )
                                     }
 
@@ -253,17 +257,19 @@ fun NavigationScreen(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(6.dp))
                                             .background(HealthTeal)
-                                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                                            .padding(horizontal = 8.dp, vertical = 3.dp)
                                     ) {
                                         Text(
                                             text = when (language) {
                                                 AppLanguage.TELUGU -> "సిఫార్సు"
                                                 AppLanguage.HINDI -> "अनुशंसित"
-                                                AppLanguage.ENGLISH -> "RECOMMENDED"
+                                                AppLanguage.ENGLISH -> "BEST"
                                             },
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color.White
+                                            color = Color.White,
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
                                     }
                                 }
